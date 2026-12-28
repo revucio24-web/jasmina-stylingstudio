@@ -1,4 +1,4 @@
-const cacheName='jasmina-studio-95cd064b47';
+const cacheName='jasmina-studio-95cd064b47-2';
 const assets=['./','./index.html','./privacy.html','./icon-192.png','./icon-512.png','./manifest.webmanifest'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(cacheName).then(c=>c.addAll(assets)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('jasmina-studio-')&&k!=cacheName).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
