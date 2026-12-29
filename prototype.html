@@ -314,12 +314,12 @@
     floor.receiveShadow = true;
     scene.add(floor);
 
-    // Camera Presets with smooth lerp (full frames head to shoes + shadow!)
+    // Camera Presets with smooth lerp (full frames head to shoes + shadow cleanly above camBar!)
     const CAM_PRESETS = {
-      full:     { pos: new THREE.Vector3(0.0, 0.92, 3.15), target: new THREE.Vector3(0.0, 0.82, 0.0) },
-      portrait: { pos: new THREE.Vector3(0.05, 1.50, 0.64), target: new THREE.Vector3(0.0, 1.47, 0.04) },
+      full:     { pos: new THREE.Vector3(0.0, 0.88, 3.55), target: new THREE.Vector3(0.0, 0.78, 0.0) },
+      portrait: { pos: new THREE.Vector3(0.04, 1.50, 0.62), target: new THREE.Vector3(0.0, 1.47, 0.04) },
       side:     { pos: new THREE.Vector3(1.25, 1.32, 0.35), target: new THREE.Vector3(0.0, 1.24, 0.02) },
-      back:     { pos: new THREE.Vector3(0.0, 1.36, -1.35), target: new THREE.Vector3(0.0, 1.26, 0.02) }
+      back:     { pos: new THREE.Vector3(0.0, 1.36, -1.42), target: new THREE.Vector3(0.0, 1.26, 0.02) }
     };
     let camAnim = null;
     function setCamera(name, instant = false) {
@@ -401,14 +401,14 @@
     }
 
     const TEX = {
-      skinAlbedo: loadTex('./prototype/textures/skin_albedo.png?v=2', true),
-      skinNormal: loadTex('./prototype/textures/skin_normal.png?v=2', false),
-      skinRough:  loadTex('./prototype/textures/skin_rough.png?v=2', false),
-      eyeIris:    loadTex('./prototype/textures/brown_eye.png?v=2', true),
-      lashAlpha:  loadTex('./prototype/textures/eyelash_alpha.png?v=2', true),
-      hairAlbedo: loadTex('./prototype/textures/hair_card_albedo.png?v=2', true),
-      hairNormal: loadTex('./prototype/textures/hair_card_normal.png?v=2', false),
-      fabricNorm: loadTex('./prototype/textures/fabric_normal.png?v=2', false, 4)
+      skinAlbedo: loadTex('./prototype/textures/skin_albedo.png?v=3', true),
+      skinNormal: loadTex('./prototype/textures/skin_normal.png?v=3', false),
+      skinRough:  loadTex('./prototype/textures/skin_rough.png?v=3', false),
+      eyeIris:    loadTex('./prototype/textures/brown_eye.png?v=3', true),
+      lashAlpha:  loadTex('./prototype/textures/eyelash_alpha.png?v=3', true),
+      hairAlbedo: loadTex('./prototype/textures/hair_card_albedo.png?v=3', true),
+      hairNormal: loadTex('./prototype/textures/hair_card_normal.png?v=3', false),
+      fabricNorm: loadTex('./prototype/textures/fabric_normal.png?v=3', false, 4)
     };
 
     function upgradeMaterial(mesh) {
@@ -583,7 +583,7 @@
         activeHairGroup.visible = true;
         return;
       }
-      const gltf = await gltfLoader.loadAsync(`./prototype/models/${id}.glb?v=2`);
+      const gltf = await gltfLoader.loadAsync(`./prototype/models/${id}.glb?v=3`);
       gltf.scene.traverse(o => { if (o.isMesh) upgradeMaterial(o); });
       scene.add(gltf.scene);
       hairCache.set(id, gltf.scene);
@@ -636,7 +636,7 @@
 
     // Load Base Character + Default Hair Style
     try {
-      const charGltf = await gltfLoader.loadAsync('./prototype/models/character.glb?v=2');
+      const charGltf = await gltfLoader.loadAsync('./prototype/models/character.glb?v=3');
       charGltf.scene.traverse(o => { if (o.isMesh) upgradeMaterial(o); });
       scene.add(charGltf.scene);
       await loadHair(currentHairId);
