@@ -1,9 +1,9 @@
-const cacheName = 'jasmina-studio-95cd064b47-4';
+const cacheName = 'jasmina-studio-95cd064b47-5';
 const assets = [
   './',
   './index.html',
-  './style.css',
-  './game.js',
+  './style.css?v=5',
+  './game.js?v=5',
   './vendor/three.min.js',
   './privacy.html',
   './icon-192.png',
@@ -12,7 +12,18 @@ const assets = [
 ];
 
 self.addEventListener('install', (event) => {
-  event.waitUntil(caches.open(cacheName).then((cache) => cache.addAll(assets)));
+  event.waitUntil(
+    caches.open(cacheName).then((cache) =>
+      Promise.all(
+        assets.map((url) =>
+          fetch(new Request(url, { cache: 'reload' })).then((response) => {
+            if (!response.ok) throw new Error('Failed to cache ' + url);
+            return cache.put(url, response);
+          })
+        )
+      )
+    )
+  );
 });
 
 self.addEventListener('message', (event) => {
