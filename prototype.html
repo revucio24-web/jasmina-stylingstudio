@@ -583,7 +583,7 @@
         activeHairGroup.visible = true;
         return;
       }
-      const gltf = await gltfLoader.loadAsync(`./prototype/models/${id}.glb?v=3`);
+      const gltf = await gltfLoader.loadAsync(`./prototype/models/${id}.glb?v=4`);
       gltf.scene.traverse(o => { if (o.isMesh) upgradeMaterial(o); });
       scene.add(gltf.scene);
       hairCache.set(id, gltf.scene);
@@ -636,7 +636,7 @@
 
     // Load Base Character + Default Hair Style
     try {
-      const charGltf = await gltfLoader.loadAsync('./prototype/models/character.glb?v=3');
+      const charGltf = await gltfLoader.loadAsync('./prototype/models/character.glb?v=4');
       charGltf.scene.traverse(o => { if (o.isMesh) upgradeMaterial(o); });
       scene.add(charGltf.scene);
       await loadHair(currentHairId);
