@@ -1,9 +1,9 @@
-const cacheName = 'jasmina-studio-95cd064b47-5';
+const cacheName = 'jasmina-studio-95cd064b47-6';
 const assets = [
   './',
   './index.html',
-  './style.css?v=5',
-  './game.js?v=5',
+  './style.css?v=6',
+  './game.js?v=6',
   './vendor/three.min.js',
   './privacy.html',
   './icon-192.png',

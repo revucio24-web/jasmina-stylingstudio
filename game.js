@@ -433,7 +433,7 @@ return rt.texture
 function configureRenderer(r){
 r.outputColorSpace=Q.SRGBColorSpace
 r.toneMapping=Q.ACESFilmicToneMapping
-r.toneMappingExposure=1.05
+r.toneMappingExposure=0.92
 }
 function ensureThumbRenderer(){
 if(!thumbnailRenderer){
@@ -488,11 +488,11 @@ let x=i*8+rnd()*4,w=3+rnd()*5,v=Math.round(168+rnd()*78),bv=Math.round(95+rnd()*
 hctx.fillStyle=`rgba(${v},${v},${v},0.22)`;hctx.fillRect(x,0,w,512)
 hbctx.fillStyle=`rgba(${bv},${bv},${bv},0.35)`;hbctx.fillRect(x,0,w,512)
 }
-// Fine individual flowing hair fibers (seamless in X)
-for(let i=0;i<950;i++){
-let x0=rnd()*512,amp=0.8+rnd()*2.8,freq=1+Math.floor(rnd()*3),ph=rnd()*6.28
-let lum=Math.round(165+rnd()*90),bl=Math.round(45+rnd()*210),rl=Math.round(65+rnd()*120)
-let lw=0.6+rnd()*1.6
+// Fine individual flowing hair fibers (seamless in X, silky anti-aliased widths)
+for(let i=0;i<720;i++){
+let x0=rnd()*512,amp=1.0+rnd()*2.6,freq=1+Math.floor(rnd()*3),ph=rnd()*6.28
+let lum=Math.round(175+rnd()*75),bl=Math.round(92+rnd()*92),rl=Math.round(90+rnd()*90)
+let lw=1.6+rnd()*2.4
 for(let wrap of [-512,0,512]){
 hctx.beginPath();hbctx.beginPath();hrctx.beginPath()
 for(let y=0;y<=512;y+=32){
@@ -500,9 +500,9 @@ let x=x0+wrap+Math.sin(y/512*Math.PI*2*freq+ph)*amp
 if(y===0){hctx.moveTo(x,y);hbctx.moveTo(x,y);hrctx.moveTo(x,y)}
 else{hctx.lineTo(x,y);hbctx.lineTo(x,y);hrctx.lineTo(x,y)}
 }
-hctx.strokeStyle=`rgba(${lum},${lum},${lum},0.34)`;hctx.lineWidth=lw;hctx.stroke()
-hbctx.strokeStyle=`rgba(${bl},${bl},${bl},0.55)`;hbctx.lineWidth=lw*1.05;hbctx.stroke()
-hrctx.strokeStyle=`rgba(${rl},${rl},${rl},0.28)`;hrctx.lineWidth=lw;hrctx.stroke()
+hctx.strokeStyle=`rgba(${lum},${lum},${lum},0.28)`;hctx.lineWidth=lw;hctx.stroke()
+hbctx.strokeStyle=`rgba(${bl},${bl},${bl},0.34)`;hbctx.lineWidth=lw*1.25;hbctx.stroke()
+hrctx.strokeStyle=`rgba(${rl},${rl},${rl},0.22)`;hrctx.lineWidth=lw;hrctx.stroke()
 }
 }
 // Subtle skin micro-grain bump + soft tonal map (256x256)
@@ -537,8 +537,8 @@ skinBump:toTex(sb,false,4,4),
 fabricBump:toTex(fb,false,5,5)
 }
 })()
-scene.add(new Q.HemisphereLight(0xfffaf8,0xf6dfeb,1.55))
-for(let [x,y,z,power,col] of [[-4,6,7,1.45,0xfffbf6],[4,4,-5,1.65,0xfff2fa],[5,2,5,.58,0xeef6ff],[0,-3,5,.32,0xffe8dc]]){
+scene.add(new Q.HemisphereLight(0xfffaf8,0xedd2df,0.92))
+for(let [x,y,z,power,col] of [[-4,6,7,1.22,0xfffbf6],[4,4,-5,1.05,0xfff0f8],[5,2,5,.38,0xeef6ff],[0,-3,5,.20,0xffe8dc]]){
 let l=new Q.DirectionalLight(col,power);l.position.set(x,y,z);scene.add(l)}
 function frame(){
 if(!renderer||!body)return
@@ -777,22 +777,22 @@ function makeMat(c,shine=0,kind=matMode){
 let resolved=kind||(shine>0?'metal':c===skinC?'skin':'fabric')
 let baseCol=new Q.Color(c)
 if(resolved==='hair'){
-let sheenCol=baseCol.clone().lerp(new Q.Color('#fff5ea'),.52)
-let mat=new Q.MeshPhysicalMaterial({color:baseCol,map:procTex.hairMap,bumpMap:procTex.hairBump,bumpScale:3.4,roughnessMap:procTex.hairRough,roughness:.52,metalness:.06,sheen:.78,sheenRoughness:.34,sheenColor:sheenCol,clearcoat:.24,clearcoatRoughness:.30,side:Q.DoubleSide})
+let sheenCol=baseCol.clone().lerp(new Q.Color('#fff2e4'),.42)
+let mat=new Q.MeshPhysicalMaterial({color:baseCol,map:procTex.hairMap,bumpMap:procTex.hairBump,bumpScale:1.55,roughnessMap:procTex.hairRough,roughness:.58,metalness:.03,envMapIntensity:.42,sheen:.48,sheenRoughness:.46,sheenColor:sheenCol,clearcoat:.14,clearcoatRoughness:.42,side:Q.DoubleSide})
 mat.userData.sharedMap=true
 return mat
 }
 if(resolved==='skin'){
-let subCol=baseCol.clone().lerp(new Q.Color('#ff8f7c'),.34)
-let mat=new Q.MeshPhysicalMaterial({color:baseCol,map:procTex.skinMap,bumpMap:procTex.skinBump,bumpScale:.34,roughness:.54,metalness:0,sheen:.42,sheenRoughness:.62,sheenColor:subCol,clearcoat:.06,clearcoatRoughness:.52,side:Q.DoubleSide})
+let subCol=baseCol.clone().lerp(new Q.Color('#e87c6c'),.32)
+let mat=new Q.MeshPhysicalMaterial({color:baseCol,map:procTex.skinMap,bumpMap:procTex.skinBump,bumpScale:.28,roughness:.60,metalness:0,envMapIntensity:.28,sheen:.26,sheenRoughness:.68,sheenColor:subCol,clearcoat:.03,clearcoatRoughness:.58,side:Q.DoubleSide})
 mat.userData.sharedMap=true
 return mat
 }
 if(resolved==='metal'){
-return new Q.MeshPhysicalMaterial({color:baseCol,roughness:Math.max(.14,.58-shine*.65),metalness:Math.min(.92,shine*1.45),clearcoat:.38,clearcoatRoughness:.18,side:Q.DoubleSide})
+return new Q.MeshPhysicalMaterial({color:baseCol,roughness:Math.max(.14,.58-shine*.65),metalness:Math.min(.92,shine*1.45),envMapIntensity:.95,clearcoat:.35,clearcoatRoughness:.18,side:Q.DoubleSide})
 }
-let fSheen=baseCol.clone().lerp(new Q.Color('#ffffff'),.42)
-return new Q.MeshPhysicalMaterial({color:baseCol,bumpMap:procTex.fabricBump,bumpScale:.95,roughness:.76,metalness:.02,sheen:.46,sheenRoughness:.68,sheenColor:fSheen,side:Q.DoubleSide})
+let fSheen=baseCol.clone().lerp(new Q.Color('#ffffff'),.28)
+return new Q.MeshPhysicalMaterial({color:baseCol,bumpMap:procTex.fabricBump,bumpScale:.82,roughness:.82,metalness:.01,envMapIntensity:.25,sheen:.28,sheenRoughness:.74,sheenColor:fSheen,side:Q.DoubleSide})
 }
 function mesh(g,c,x=150,y=300,z=0,shine=0,kind=matMode){
 let m=new Q.Mesh(g,makeMat(c,shine,kind));m.position.set(x-150,300-y,z);target.add(m);return m}
@@ -1052,7 +1052,7 @@ ring(150,30,-22,20,20,2.6,gold,.38,'fabric')
 
 // 21: Fischgrätzopf (Central Thick Fishtail Braid)
 if(ha==21){
-for(let s of [-1,1])lock(34,118,q=>[150+s*(58*(1-q*.75)),-34-16*q,15*(1-q*.3),14*(1-q*.3)],tint(.95),18)
+for(let s of [-1,1])lock(52,118,q=>{let env=Math.sin(q*Math.PI*.85)+.25;return [150+s*(44*(1-q*.78)),-42-10*q,13*env,11*env]},tint(.95),18)
 for(let k=0;k<22;k++){
 let y=104+k*8.6,t=k/22,w=22*(1-t*.52)
 for(let s of [-1,1]){
