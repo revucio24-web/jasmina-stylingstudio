@@ -1,0 +1,618 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#a63166">
+  <title>Jasmina • Realistischer 3D-Prototyp</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100svh;
+      background: linear-gradient(160deg, #fff8f4 0%, #f7e6ee 100%);
+      color: #3d2740;
+      font: 15px/1.45 "Segoe UI", system-ui, sans-serif;
+      display: flex;
+      flex-direction: column;
+    }
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 12px 20px;
+      background: #ffffffcc;
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid #efd5e2;
+    }
+    header .brand {
+      font: italic 700 24px Georgia, serif;
+      color: #9e2d5e;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    header .badge {
+      font: 600 12px/1 "Segoe UI", system-ui, sans-serif;
+      font-style: normal;
+      background: #f9e0ec;
+      color: #8c2653;
+      padding: 5px 10px;
+      border-radius: 99px;
+    }
+    header a {
+      text-decoration: none;
+      color: #6b2b4e;
+      background: #fff;
+      border: 1px solid #e9c9d8;
+      padding: 8px 14px;
+      border-radius: 99px;
+      font-weight: 600;
+      font-size: 13px;
+    }
+    main {
+      flex: 1;
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) 360px;
+      gap: 18px;
+      max-width: 1360px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 16px;
+    }
+    #viewerWrap {
+      position: relative;
+      border-radius: 26px;
+      overflow: hidden;
+      min-height: 580px;
+      height: calc(100svh - 104px);
+      background: radial-gradient(circle at 50% 34%, #fffdf9 0%, #f5e2ea 58%, #e4c6d5 100%);
+      box-shadow: 0 20px 50px #4f203b1a;
+    }
+    #viewport {
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: grab;
+      touch-action: none;
+    }
+    #viewport:active { cursor: grabbing; }
+    #loader {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      background: #fff8f4d9;
+      font-weight: 600;
+      color: #7d2c52;
+      z-index: 4;
+      transition: opacity .35s;
+    }
+    #loader.done { opacity: 0; pointer-events: none; }
+    #camBar {
+      position: absolute;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 6px;
+      background: #ffffffcc;
+      backdrop-filter: blur(8px);
+      padding: 6px;
+      border-radius: 99px;
+      box-shadow: 0 6px 20px #3d183118;
+    }
+    #camBar button {
+      border: none;
+      background: transparent;
+      color: #542d46;
+      font: 600 13px/1 "Segoe UI", system-ui, sans-serif;
+      padding: 8px 13px;
+      border-radius: 99px;
+      cursor: pointer;
+    }
+    #camBar button.active {
+      background: #9e2d5e;
+      color: #fff;
+    }
+    aside {
+      background: #ffffffeb;
+      border-radius: 26px;
+      padding: 18px;
+      box-shadow: 0 12px 36px #4a1e3814;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      overflow: auto;
+      max-height: calc(100svh - 104px);
+    }
+    h2 {
+      margin: 0 0 8px;
+      font: 700 15px Georgia, serif;
+      color: #6b294c;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .choice {
+      border: 1.5px solid #efd5e2;
+      background: #fff9fc;
+      color: #4a2740;
+      padding: 10px 10px;
+      border-radius: 14px;
+      font: 600 13px/1.25 "Segoe UI", system-ui, sans-serif;
+      cursor: pointer;
+      text-align: left;
+      transition: transform .12s, border-color .15s, background .15s;
+    }
+    .choice:hover { transform: translateY(-1px); border-color: #c96492; }
+    .choice.active {
+      background: #9e2d5e;
+      color: #fff;
+      border-color: #9e2d5e;
+    }
+    .swatches {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .swatch {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 2.5px solid #fff;
+      box-shadow: 0 0 0 1.5px #d7bcc8;
+      cursor: pointer;
+      transition: transform .12s;
+    }
+    .swatch:hover { transform: scale(1.08); }
+    .swatch.active { box-shadow: 0 0 0 2.5px #9e2d5e; }
+    .info {
+      font-size: 12.5px;
+      color: #6f4c63;
+      background: #fdf2f7;
+      border-radius: 14px;
+      padding: 11px 13px;
+      line-height: 1.45;
+    }
+    .info strong { color: #5b2241; }
+    @media (max-width: 880px) {
+      main { grid-template-columns: 1fr; padding: 10px; }
+      #viewerWrap { height: 62svh; min-height: 410px; }
+      aside { max-height: none; }
+    }
+  </style>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <header>
+    <div class="brand">✧ Jasmina <span class="badge">3D-Realismus-Prototyp (CC0 Mesh + Hair Cards)</span></div>
+    <a href="./index.html">← Zurück zum aktuellen Spiel</a>
+  </header>
+
+  <main>
+    <section id="viewerWrap">
+      <canvas id="viewport"></canvas>
+      <div id="loader">Lade realistisches 3D-Modell &amp; Hair Cards …</div>
+      <div id="camBar">
+        <button type="button" data-cam="full" class="active">Ganzkörper</button>
+        <button type="button" data-cam="portrait">Porträt</button>
+        <button type="button" data-cam="side">Seite</button>
+        <button type="button" data-cam="back">Hinten</button>
+      </div>
+    </section>
+
+    <aside>
+      <div>
+        <h2>Hair-Card Frisuren (echte Strähnen)</h2>
+        <div class="grid" id="hairList"></div>
+      </div>
+
+      <div>
+        <h2>Haarfarbe</h2>
+        <div class="swatches" id="hairColors"></div>
+      </div>
+
+      <div>
+        <h2>Hautton</h2>
+        <div class="swatches" id="skinColors"></div>
+      </div>
+
+      <div>
+        <h2>Kleidfarbe</h2>
+        <div class="swatches" id="dressColors"></div>
+      </div>
+
+      <div class="info">
+        <strong>Was hier neu ist:</strong><br>
+        • Echtes anatomisches 3D-Mesh (MakeHuman CC0) mit Händen, Fingern, Knien &amp; 3D-Augäpfeln + 3D-Wimpern.<br>
+        • Geschichtete 3D <strong>Hair Cards</strong> mit transparenter Strähnen-Alpha, Normal-Map &amp; anisotropem Haarglanz.<br>
+        • Portrait-<strong>PerspectiveCamera</strong> &amp; echte weiche Echtzeit-Schatten.<br><br>
+        Ziehen zum Drehen · Scrollen/Pinch zum Zoomen.
+      </div>
+    </aside>
+  </main>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+    const wrap = document.getElementById('viewerWrap');
+    const canvas = document.getElementById('viewport');
+    const loaderEl = document.getElementById('loader');
+
+    // Renderer: High-DPI, ACES Filmic, Soft Shadows
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
+    renderer.setPixelRatio(Math.min(2.5, window.devicePixelRatio || 1));
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.02;
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+    const scene = new THREE.Scene();
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+    scene.environmentIntensity = 0.55;
+
+    // Portrait PerspectiveCamera (34 deg FOV ~ 60mm studio lens)
+    const camera = new THREE.PerspectiveCamera(34, 1, 0.05, 25);
+    const controls = new OrbitControls(camera, canvas);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.07;
+    controls.minDistance = 0.34;
+    controls.maxDistance = 3.6;
+    controls.maxPolarAngle = Math.PI * 0.53;
+    controls.minPolarAngle = 0.25;
+
+    // 3-Point Fashion Studio Lighting with Real Soft Shadows
+    const hemi = new THREE.HemisphereLight(0xfffaf6, 0xe8cdd9, 0.65);
+    scene.add(hemi);
+
+    const keyLight = new THREE.DirectionalLight(0xfff8f0, 1.85);
+    keyLight.position.set(1.3, 2.5, 2.2);
+    keyLight.castShadow = true;
+    keyLight.shadow.mapSize.set(2048, 2048);
+    keyLight.shadow.camera.near = 0.5;
+    keyLight.shadow.camera.far = 7.5;
+    keyLight.shadow.camera.left = -1.1;
+    keyLight.shadow.camera.right = 1.1;
+    keyLight.shadow.camera.top = 2.0;
+    keyLight.shadow.camera.bottom = -0.2;
+    keyLight.shadow.bias = -0.0004;
+    keyLight.shadow.normalBias = 0.012;
+    keyLight.shadow.radius = 2.6;
+    scene.add(keyLight);
+
+    const rimLight = new THREE.DirectionalLight(0xffe6f2, 1.15);
+    rimLight.position.set(-1.6, 2.1, -1.8);
+    scene.add(rimLight);
+
+    const fillLight = new THREE.DirectionalLight(0xeef6ff, 0.55);
+    fillLight.position.set(-1.8, 1.2, 1.4);
+    scene.add(fillLight);
+
+    // Subtle Studio Shadow-Catching Floor Disc
+    const floor = new THREE.Mesh(
+      new THREE.CircleGeometry(1.4, 64),
+      new THREE.ShadowMaterial({ opacity: 0.19 })
+    );
+    floor.rotation.x = -Math.PI / 2;
+    floor.receiveShadow = true;
+    scene.add(floor);
+
+    // Camera Presets with smooth lerp
+    const CAM_PRESETS = {
+      full:     { pos: new THREE.Vector3(0.0, 1.05, 2.55), target: new THREE.Vector3(0.0, 0.88, 0.0) },
+      portrait: { pos: new THREE.Vector3(0.06, 1.50, 0.62), target: new THREE.Vector3(0.0, 1.46, 0.05) },
+      side:     { pos: new THREE.Vector3(1.15, 1.38, 0.35), target: new THREE.Vector3(0.0, 1.32, 0.02) },
+      back:     { pos: new THREE.Vector3(0.0, 1.38, -1.35), target: new THREE.Vector3(0.0, 1.28, 0.02) }
+    };
+    let camAnim = null;
+    function setCamera(name, instant = false) {
+      const p = CAM_PRESETS[name];
+      if (!p) return;
+      document.querySelectorAll('#camBar button').forEach(b => b.classList.toggle('active', b.dataset.cam === name));
+      if (instant) {
+        camera.position.copy(p.pos);
+        controls.target.copy(p.target);
+        controls.update();
+        camAnim = null;
+      } else {
+        camAnim = {
+          startPos: camera.position.clone(),
+          startTarget: controls.target.clone(),
+          endPos: p.pos.clone(),
+          endTarget: p.target.clone(),
+          t: 0
+        };
+      }
+    }
+    setCamera('full', true);
+    document.querySelectorAll('#camBar button').forEach(b => b.addEventListener('click', () => setCamera(b.dataset.cam)));
+    controls.addEventListener('start', () => { camAnim = null; });
+
+    // State & Material References
+    const HAIR_STYLES = [
+      { id: 'hair_waves', label: 'Lange Seidenwellen' },
+      { id: 'hair_bob', label: 'Stufen-Bob & Curtain Bangs' },
+      { id: 'hair_ponytail', label: 'Hoher Pferdeschwanz' },
+      { id: 'hair_braid', label: 'Geflochtener Zopf' }
+    ];
+    const HAIR_COLORS = [
+      { name: 'Kastanie', hex: '#5b3326' },
+      { name: 'Espresso', hex: '#281b18' },
+      { name: 'Honigblond', hex: '#c89b5c' },
+      { name: 'Kupferrot', hex: '#9c4327' },
+      { name: 'Aschblond', hex: '#bca88e' },
+      { name: 'Tiefschwarz', hex: '#191518' }
+    ];
+    const SKIN_COLORS = [
+      { name: 'Porzellan', hex: '#f8e0d2' },
+      { name: 'Hell-Warm', hex: '#f0cbb4' },
+      { name: 'Honig', hex: '#dfa886' },
+      { name: 'Olive', hex: '#c78c68' },
+      { name: 'Karamell', hex: '#9e6647' },
+      { name: 'Tiefbraun', hex: '#633c2a' }
+    ];
+    const DRESS_COLORS = [
+      { name: 'Himbeere', hex: '#b63b67' },
+      { name: 'Mitternachtsblau', hex: '#283d6b' },
+      { name: 'Smaragd', hex: '#236e5c' },
+      { name: 'Champagner', hex: '#dfbfa5' },
+      { name: 'Flieder', hex: '#7f5ba6' }
+    ];
+
+    let currentHairId = 'hair_waves';
+    let currentHairHex = HAIR_COLORS[0].hex;
+    let currentSkinHex = SKIN_COLORS[1].hex;
+    let currentDressHex = DRESS_COLORS[0].hex;
+
+    const matRefs = { skin: [], brow: [], dress: [], hairCards: [], scalp: [] };
+    const hairCache = new Map();
+    let activeHairGroup = null;
+    const gltfLoader = new GLTFLoader();
+
+    function upgradeMaterial(mesh, isHairAsset = false) {
+      const old = mesh.material;
+      if (!old) return;
+      const n = old.name || '';
+      const maxAniso = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+      for (const tex of [old.map, old.normalMap, old.roughnessMap]) {
+        if (tex) tex.anisotropy = maxAniso;
+      }
+
+      if (n.includes('SkinMat')) {
+        const m = new THREE.MeshPhysicalMaterial({
+          color: new THREE.Color(currentSkinHex),
+          map: old.map,
+          normalMap: old.normalMap,
+          normalScale: new THREE.Vector2(0.45, 0.45),
+          roughnessMap: old.roughnessMap,
+          roughness: 1.0,
+          metalness: 0.0,
+          sheen: 0.32,
+          sheenRoughness: 0.65,
+          sheenColor: new THREE.Color('#ff8f7a'),
+          clearcoat: 0.04,
+          clearcoatRoughness: 0.5
+        });
+        mesh.material = m;
+        matRefs.skin.push(m);
+        mesh.castShadow = true;
+        mesh.receiveShadow = true;
+      } else if (n.includes('EyeMat')) {
+        mesh.material = new THREE.MeshPhysicalMaterial({
+          color: 0xffffff,
+          map: old.map,
+          roughness: 0.05,
+          metalness: 0.0,
+          clearcoat: 1.0,
+          clearcoatRoughness: 0.03,
+          envMapIntensity: 1.5
+        });
+      } else if (n.includes('LashMat')) {
+        mesh.material = new THREE.MeshStandardMaterial({
+          color: new THREE.Color('#1d1312'),
+          map: old.map,
+          alphaTest: 0.30,
+          roughness: 0.55,
+          side: THREE.DoubleSide
+        });
+      } else if (n.includes('BrowMat')) {
+        const m = new THREE.MeshStandardMaterial({
+          color: new THREE.Color(currentHairHex).multiplyScalar(0.78),
+          map: old.map,
+          normalMap: old.normalMap,
+          alphaTest: 0.28,
+          roughness: 0.68,
+          side: THREE.DoubleSide
+        });
+        mesh.material = m;
+        matRefs.brow.push(m);
+      } else if (n.includes('DressMat')) {
+        const m = new THREE.MeshPhysicalMaterial({
+          color: new THREE.Color(currentDressHex),
+          normalMap: old.normalMap,
+          normalScale: new THREE.Vector2(0.75, 0.75),
+          roughness: 0.72,
+          metalness: 0.02,
+          sheen: 0.55,
+          sheenRoughness: 0.62,
+          sheenColor: new THREE.Color(currentDressHex).lerp(new THREE.Color('#ffffff'), 0.45),
+          side: THREE.DoubleSide
+        });
+        mesh.material = m;
+        matRefs.dress.push(m);
+        mesh.castShadow = true;
+        mesh.receiveShadow = true;
+      } else if (n.includes('HairCardMat')) {
+        const baseCol = new THREE.Color(currentHairHex);
+        const m = new THREE.MeshPhysicalMaterial({
+          color: baseCol,
+          map: old.map,
+          normalMap: old.normalMap,
+          normalScale: new THREE.Vector2(1.15, 1.15),
+          roughnessMap: old.roughnessMap,
+          roughness: 0.92,
+          metalness: 0.04,
+          alphaTest: 0.30,
+          side: THREE.DoubleSide,
+          anisotropy: 0.78,
+          anisotropyRotation: Math.PI / 2,
+          sheen: 0.65,
+          sheenRoughness: 0.38,
+          sheenColor: baseCol.clone().lerp(new THREE.Color('#fff2e0'), 0.45),
+          clearcoat: 0.18,
+          clearcoatRoughness: 0.36
+        });
+        mesh.material = m;
+        matRefs.hairCards.push(m);
+        mesh.castShadow = true;
+        mesh.receiveShadow = true;
+      } else if (n.includes('ScalpMat')) {
+        const m = new THREE.MeshStandardMaterial({
+          color: new THREE.Color(currentHairHex).multiplyScalar(0.62),
+          normalMap: old.normalMap,
+          roughness: 0.78,
+          side: THREE.DoubleSide
+        });
+        mesh.material = m;
+        matRefs.scalp.push(m);
+        mesh.receiveShadow = true;
+      } else {
+        mesh.castShadow = true;
+        mesh.receiveShadow = true;
+      }
+    }
+
+    function applyHairColor(hex) {
+      currentHairHex = hex;
+      const base = new THREE.Color(hex);
+      const sheen = base.clone().lerp(new THREE.Color('#fff2e0'), 0.45);
+      const root = base.clone().multiplyScalar(0.62);
+      const brow = base.clone().multiplyScalar(0.78);
+      matRefs.hairCards.forEach(m => { m.color.copy(base); m.sheenColor.copy(sheen); });
+      matRefs.scalp.forEach(m => m.color.copy(root));
+      matRefs.brow.forEach(m => m.color.copy(brow));
+    }
+
+    function applySkinColor(hex) {
+      currentSkinHex = hex;
+      const base = new THREE.Color(hex);
+      const sub = base.clone().lerp(new THREE.Color('#ff826c'), 0.38);
+      matRefs.skin.forEach(m => { m.color.copy(base); m.sheenColor.copy(sub); });
+    }
+
+    function applyDressColor(hex) {
+      currentDressHex = hex;
+      const base = new THREE.Color(hex);
+      const sheen = base.clone().lerp(new THREE.Color('#ffffff'), 0.45);
+      matRefs.dress.forEach(m => { m.color.copy(base); m.sheenColor.copy(sheen); });
+    }
+
+    async function loadHair(id) {
+      currentHairId = id;
+      document.querySelectorAll('#hairList .choice').forEach(b => b.classList.toggle('active', b.dataset.id === id));
+      if (activeHairGroup) activeHairGroup.visible = false;
+      if (hairCache.has(id)) {
+        activeHairGroup = hairCache.get(id);
+        activeHairGroup.visible = true;
+        return;
+      }
+      const gltf = await gltfLoader.loadAsync(`./prototype/models/${id}.glb?v=1`);
+      gltf.scene.traverse(o => { if (o.isMesh) upgradeMaterial(o, true); });
+      scene.add(gltf.scene);
+      hairCache.set(id, gltf.scene);
+      activeHairGroup = gltf.scene;
+      applyHairColor(currentHairHex);
+    }
+
+    // Build UI Controls
+    const hairList = document.getElementById('hairList');
+    HAIR_STYLES.forEach(h => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'choice' + (h.id === currentHairId ? ' active' : '');
+      b.dataset.id = h.id;
+      b.textContent = h.label;
+      b.onclick = () => loadHair(h.id);
+      hairList.append(b);
+    });
+
+    function buildSwatches(containerId, list, activeHex, onPick) {
+      const root = document.getElementById(containerId);
+      list.forEach(item => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'swatch' + (item.hex === activeHex ? ' active' : '');
+        b.style.background = item.hex;
+        b.title = item.name;
+        b.setAttribute('aria-label', item.name);
+        b.onclick = () => {
+          root.querySelectorAll('.swatch').forEach(s => s.classList.toggle('active', s === b));
+          onPick(item.hex);
+        };
+        root.append(b);
+      });
+    }
+    buildSwatches('hairColors', HAIR_COLORS, currentHairHex, applyHairColor);
+    buildSwatches('skinColors', SKIN_COLORS, currentSkinHex, applySkinColor);
+    buildSwatches('dressColors', DRESS_COLORS, currentDressHex, applyDressColor);
+
+    // Resize handling
+    function onResize() {
+      const w = wrap.clientWidth || 640;
+      const h = wrap.clientHeight || 580;
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+      renderer.setSize(w, h, false);
+    }
+    new ResizeObserver(onResize).observe(wrap);
+    onResize();
+
+    // Load Base Character + Default Hair Style
+    try {
+      const charGltf = await gltfLoader.loadAsync('./prototype/models/character.glb?v=1');
+      charGltf.scene.traverse(o => { if (o.isMesh) upgradeMaterial(o, false); });
+      scene.add(charGltf.scene);
+      await loadHair(currentHairId);
+      loaderEl.classList.add('done');
+    } catch (err) {
+      console.error('Fehler beim Laden des 3D-Prototyps:', err);
+      loaderEl.textContent = 'Fehler beim Laden: ' + err.message;
+    }
+
+    // Animation loop
+    let lastTime = performance.now();
+    function tick(now) {
+      requestAnimationFrame(tick);
+      const dt = Math.min(0.05, (now - lastTime) / 1000);
+      lastTime = now;
+      if (camAnim) {
+        camAnim.t = Math.min(1, camAnim.t + dt * 3.0);
+        const e = 1 - Math.pow(1 - camAnim.t, 3);
+        camera.position.lerpVectors(camAnim.startPos, camAnim.endPos, e);
+        controls.target.lerpVectors(camAnim.startTarget, camAnim.endTarget, e);
+        if (camAnim.t >= 1) camAnim = null;
+      }
+      controls.update();
+      renderer.render(scene, camera);
+    }
+    requestAnimationFrame(tick);
+  </script>
+</body>
+</html>
