@@ -1,4 +1,4 @@
-const cacheName = 'jasmina-studio-95cd064b47-3';
+const cacheName = 'jasmina-studio-95cd064b47-4';
 const assets = [
   './',
   './index.html',

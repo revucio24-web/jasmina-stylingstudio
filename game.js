@@ -107,19 +107,20 @@ return 'fill="'+map[c]+'"'
 return svg(v,'<defs>'+defs+'</defs>'+s)
 }
 items[0].push('Wolke','Abendrot','Dahlie','Märchen','Tennis','Satin','Lavendel','Prinzessin','Kirschblüte','Perle','Schneeflocke','Rumba')
-items[5].push('Doppeldutt','Pixie','Meerjungfrau','Seitenschopf','Afro','Langer Bob','Flechtzöpfe','Löwenmähne','Ballerina','Pony','Korkenzieher','Rapunzel','Kurz & lockig')
+items[5].push('Doppeldutt','Pixie','Meerjungfrau','Seitenschopf','Afro','Langer Bob','Flechtzöpfe','Löwenmähne','Ballerina','Pony','Korkenzieher','Rapunzel','Kurz & lockig','Hoher Pferdeschwanz','Halboffen','Fischgrätzopf','Wasserfall-Wellen','Boxer-Braids','Stufenschnitt','Undercut','Messy Bun','Box Braids','Space-Zöpfe','Pagenkopf')
 items[1].push('College','Cardigan','Matrosin','Blümchen','Kapuzenpulli','Bolero')
 items[2].push('Cargohose','Stufenrock','Capri','Wickelrock','Sternenrock','Ballonrock')
 colors.push('#984e68','#bd875e','#41939d','#ec633b')
 hair.push('#f9c6c1','#7470b3','#366273','#bc6132')
 function mane(i,c){
 if(i<0)return ""
-if(i==18)return e(150,72,69,c,61)
+if(i==18||i==25)return e(150,72,69,c,61)
 if(i<6)return back(i,c)
-let j=i-6,y=[140,116,324,145,185,196,145,280,130,165,205,356][j]
+let j=i-6,y=[140,116,324,145,185,196,145,280,130,165,205,356,275,260,305,295,280,225,112,135,310,255,158][j]??220
 let base=p('M82 95Q70 12 150 14Q230 12 218 95L220 '+y+'Q150 '+(y+18)+' 80 '+y+'Z',c)
 let chain=(x,y,n,r,step,w)=>Array.from({length:n},(_,a)=>e(x+w*Math.sin(a*2),y+a*step,r-a*.7,c,r*1.24)).join('')
-return base+[B(e(82,40,33,c)), '', B(chain(78,100,8,25,30,10)),chain(219,61,7,30,29,9),B(chain(81,61,4,43,35,5)+e(120,39,42,c)),B(e(85,150,18,c,57)),B(chain(84,130,8,17,20,6)+A(84,282,.6,bow('#eb8caa'))),B(chain(81,79,6,36,36,8)),e(150,17,29,c,20), '',B(chain(75,85,9,19,19,9)),B(e(83,220,22,c,145))][j]
+let extras=[B(e(82,40,33,c)), '', B(chain(78,100,8,25,30,10)),chain(219,61,7,30,29,9),B(chain(81,61,4,43,35,5)+e(120,39,42,c)),B(e(85,150,18,c,57)),B(chain(84,130,8,17,20,6)+A(84,282,.6,bow('#eb8caa'))),B(chain(81,79,6,36,36,8)),e(150,17,29,c,20), '',B(chain(75,85,9,19,19,9)),B(e(83,220,22,c,145)),e(150,18,30,c,24),e(150,26,24,c,18)+B(chain(82,110,6,21,26,8)),chain(150,140,9,20,19,4),B(chain(78,105,7,24,28,11)),B(chain(86,110,9,15,20,5)),B(chain(80,95,6,22,24,9)),'',e(150,20,34,c,26),B(chain(80,100,10,12,21,4)),B(e(82,42,26,c)+chain(76,75,7,18,26,8)),B(e(86,136,22,c,44))]
+return base+(extras[j]||'')
 }
 function fringe(i,c){
 if(i<0)return ""
@@ -351,12 +352,13 @@ let root=$(q);root.innerHTML=''
 list.forEach((v,i)=>{let b=document.createElement('button');b.type='button';b.innerHTML=v;b.className=n==i?'on':'';b.setAttribute('aria-pressed',n==i?'true':'false');b.onclick=()=>{fn(i);draw()};root.append(b)})
 }
 let hairTab=0,thumbnailRenderer
-const fronts=['Ohne Pony','Mittelscheitel','Gerader Pony','Seitenscheitel','Wellen','Lockenpony','Kurzpony','Lange Strähnen','Tolle','Stirnlocke']
+const fronts=['Ohne Pony','Mittelscheitel','Gerader Pony','Seitenscheitel','Wellen','Lockenpony','Kurzpony','Lange Strähnen','Tolle','Stirnlocke','Curtain Bangs','Wispy Pony','Schräger Pony','Flechtkranz','Baby-Locken','Zurückgekämmt']
 function frontArt(v,c){
 let cap=p('M83 96Q67 12 150 10Q230 13 217 96Q190 47 150 46Q110 47 83 96Z',c)
-return cap+['',B(p('M150 31Q147 73 91 89Q83 24 150 31',c)),p('M85 76Q88 15 150 18Q214 19 215 76Q150 83 85 76',c),p('M190 27Q174 77 84 87Q79 9 190 27',c),B(p('M150 35Q95 41 96 111T84 185Q74 162 78 110Q60 37 150 35',c)),Array.from({length:7},(_,i)=>e(94+i*18,53+7*Math.sin(i),18,c)).join(''),p('M85 61Q97 44 150 44T215 61Q151 72 85 61',c),B(p('M148 30Q92 59 95 137L80 216Q55 13 148 30',c)),e(146,31,53,c,29),p('M164 39Q122 51 149 64Q165 71 158 54','none',c,7)][v]
+let parts=['',B(p('M150 31Q147 73 91 89Q83 24 150 31',c)),p('M85 76Q88 15 150 18Q214 19 215 76Q150 83 85 76',c),p('M190 27Q174 77 84 87Q79 9 190 27',c),B(p('M150 35Q95 41 96 111T84 185Q74 162 78 110Q60 37 150 35',c)),Array.from({length:7},(_,i)=>e(94+i*18,53+7*Math.sin(i),18,c)).join(''),p('M85 61Q97 44 150 44T215 61Q151 72 85 61',c),B(p('M148 30Q92 59 95 137L80 216Q55 13 148 30',c)),e(146,31,53,c,29),p('M164 39Q122 51 149 64Q165 71 158 54','none',c,7),B(p('M150 30Q124 62 84 114Q78 46 150 30',c)),Array.from({length:7},(_,i)=>p('M'+(94+i*18)+' 36Q'+(92+i*18)+' 58 '+(95+i*18)+' '+(72+(i%2)*8),'none',c,6)).join(''),p('M84 82Q138 72 212 36Q172 14 88 26Z',c),Array.from({length:9},(_,i)=>e(92+i*14.5,42+Math.abs(i-4)*4,11,c,8)).join(''),Array.from({length:6},(_,i)=>e(98+i*21,54+5*Math.sin(i*1.7),10,c,13)).join(''),e(150,24,62,c,22)]
+return cap+(parts[v]||'')
 }
-function hairOptions(page){return who==3?(page?[0,8,19]:[0,2,3,5,6,8,9]):Array.from({length:page?items[5].length+1:fronts.length},(_,i)=>i)}
+function hairOptions(page){return who==3?(page?[0,8,11,19,25,26,28]:[0,2,3,5,6,8,9,10,14,15]):Array.from({length:page?items[5].length+1:fronts.length},(_,i)=>i)}
 function hairMenu(){
 buttons('#modes',['Vorderhaar','Hinterhaar'],hairTab,i=>{hairTab=i;angle=i?Math.PI:0;$('article').scrollTop=0})
 let empty=document.createElement('button');empty.textContent='Ohne Haare';empty.onclick=()=>{S[5]=-1;S[8]=0;S[7]=0;draw()};$('#modes').append(empty)
@@ -371,7 +373,7 @@ return render(hairTab?'25 -12 250 380':'35 -12 230 237',art).replace('<svg ','<s
 }),ids.indexOf(hairTab?S[5]+1:S[8]),i=>{S[7]=0;if(hairTab)S[5]=ids[i]-1;else S[8]=ids[i]})
 }
 function draw(){
-if(who===3){if(![-1,7,18].includes(S[5]))S[5]=18;if(![0,2,3,5,6,8,9].includes(S[8]))S[8]=6}
+if(who===3){if(![-1,7,10,18,24,25,27].includes(S[5]))S[5]=18;if(![0,2,3,5,6,8,9,10,14,15].includes(S[8]))S[8]=6}
 $('#stage').classList.toggle('beauty',t==11);hoverDot.style.display='none'
 canvas.style.cursor=t==11?'crosshair':'grab'
 if(t==11)angle=0
@@ -403,14 +405,141 @@ $('#modes').append(off)
 
 if([4,6,7].includes(t))$('article').firstElementChild.hidden=true
 }
-$('#mix').onclick=()=>{S=items.map(a=>Math.floor(Math.random()*a.length)).concat([Math.floor(Math.random()*9),0,0,0]);if(Math.random()<.5)S[0]=-1;else S[1]=S[2]=-1;T=T.map((v,k)=>k==12?v:Math.floor(Math.random()*12));draw()}
+$('#mix').onclick=()=>{S=items.map(a=>Math.floor(Math.random()*a.length)).concat([Math.floor(Math.random()*fronts.length),0,0,0]);if(Math.random()<.5)S[0]=-1;else S[1]=S[2]=-1;T=T.map((v,k)=>k==12?v:Math.floor(Math.random()*12));draw()}
 const Q=THREE,stage=$('#model'),canvas=$('#avatar'),scene=new Q.Scene(),cam=new Q.OrthographicCamera(-200,200,310,-310,.1,3000)
 cam.position.z=1200
-let renderer,body,angle=0,pose=0,showing=false,run=0,zoom=false
-try{renderer=new Q.WebGLRenderer({canvas,antialias:true,alpha:true,preserveDrawingBuffer:true})}catch(err){console.warn('WebGL nicht verfügbar, wechsle zur 2D-Ansicht:',err)}
-scene.add(new Q.HemisphereLight(0xfffaf8,0xffe6f4,1.9))
-for(let [x,y,z,power] of [[-4,6,6,1.65],[3,4,-4,2.1],[4,2,4,.48]]){
-let l=new Q.DirectionalLight(0xffffff,power);l.position.set(x,y,z);scene.add(l)}
+let renderer,body,angle=0,pose=0,showing=false,run=0,zoom=false,studioEnv=null,thumbEnv=null
+try{renderer=new Q.WebGLRenderer({canvas,antialias:true,alpha:true,preserveDrawingBuffer:true,powerPreference:'high-performance'})}catch(err){console.warn('WebGL nicht verfügbar, wechsle zur 2D-Ansicht:',err)}
+function buildStudioEnv(targetRenderer){
+try{
+let pmrem=new Q.PMREMGenerator(targetRenderer)
+let envScene=new Q.Scene()
+envScene.background=new Q.Color(0xf7eef2)
+let addPanel=(w,h,col,x,y,z,rx,ry)=>{
+let p=new Q.Mesh(new Q.PlaneGeometry(w,h),new Q.MeshBasicMaterial({color:col,side:Q.DoubleSide}))
+p.position.set(x,y,z);p.rotation.set(rx,ry,0);envScene.add(p)
+}
+addPanel(16,16,0xffffff,0,9,4,Math.PI/2,0)
+addPanel(12,14,0xfff3ea,-9,3,6,0,Math.PI/3)
+addPanel(12,14,0xedf4ff,9,2,5,0,-Math.PI/3)
+addPanel(14,10,0xffe4ee,0,4,-9,0,0)
+addPanel(16,16,0xf0ded8,0,-8,0,-Math.PI/2,0)
+let rt=pmrem.fromScene(envScene,0.04)
+envScene.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)o.material.dispose()})
+pmrem.dispose()
+return rt.texture
+}catch(err){console.warn('Studio-Umgebung konnte nicht erstellt werden:',err);return null}
+}
+function configureRenderer(r){
+r.outputColorSpace=Q.SRGBColorSpace
+r.toneMapping=Q.ACESFilmicToneMapping
+r.toneMappingExposure=1.05
+}
+function ensureThumbRenderer(){
+if(!thumbnailRenderer){
+thumbnailRenderer=new Q.WebGLRenderer({antialias:true,alpha:true})
+configureRenderer(thumbnailRenderer)
+thumbEnv=buildStudioEnv(thumbnailRenderer)
+}
+return thumbnailRenderer
+}
+let maxAniso=4
+if(renderer){
+configureRenderer(renderer)
+maxAniso=Math.min(8,renderer.capabilities.getMaxAnisotropy?.()||4)
+studioEnv=buildStudioEnv(renderer)
+if(studioEnv)scene.environment=studioEnv
+}
+const procTex=(()=>{
+function mkCanvas(w,h){let c=document.createElement('canvas');c.width=w;c.height=h;return c}
+function toTex(c,srgb=false,rx=1,ry=1){
+let tx=new Q.CanvasTexture(c)
+tx.wrapS=tx.wrapT=Q.RepeatWrapping
+tx.repeat.set(rx,ry)
+tx.anisotropy=maxAniso
+tx.minFilter=Q.LinearMipmapLinearFilter
+tx.magFilter=Q.LinearFilter
+if(srgb)tx.colorSpace=Q.SRGBColorSpace
+tx.needsUpdate=true
+return tx
+}
+let seed=4217,rnd=()=>((seed=seed*16807%2147483647)/2147483647)
+// Hair fiber albedo, bump, and roughness maps (512x512 seamless vertical strands)
+let hc=mkCanvas(512,512),hctx=hc.getContext('2d')
+let hb=mkCanvas(512,512),hbctx=hb.getContext('2d')
+let hr=mkCanvas(512,512),hrctx=hr.getContext('2d')
+let rootGrad=hctx.createLinearGradient(0,0,0,512)
+rootGrad.addColorStop(0,'#d4d4d4')
+rootGrad.addColorStop(0.18,'#ededed')
+rootGrad.addColorStop(0.55,'#f5f5f5')
+rootGrad.addColorStop(1,'#e2e2e2')
+hctx.fillStyle=rootGrad;hctx.fillRect(0,0,512,512)
+hbctx.fillStyle='#808080';hbctx.fillRect(0,0,512,512)
+let rGrad=hrctx.createLinearGradient(0,0,0,512)
+rGrad.addColorStop(0,'#9e9e9e')
+rGrad.addColorStop(0.28,'#6a6a6a')
+rGrad.addColorStop(0.45,'#555555')
+rGrad.addColorStop(0.75,'#7c7c7c')
+rGrad.addColorStop(1,'#969696')
+hrctx.fillStyle=rGrad;hrctx.fillRect(0,0,512,512)
+// Macro hair clumping ridges
+for(let i=0;i<64;i++){
+let x=i*8+rnd()*4,w=3+rnd()*5,v=Math.round(168+rnd()*78),bv=Math.round(95+rnd()*135)
+hctx.fillStyle=`rgba(${v},${v},${v},0.22)`;hctx.fillRect(x,0,w,512)
+hbctx.fillStyle=`rgba(${bv},${bv},${bv},0.35)`;hbctx.fillRect(x,0,w,512)
+}
+// Fine individual flowing hair fibers (seamless in X)
+for(let i=0;i<950;i++){
+let x0=rnd()*512,amp=0.8+rnd()*2.8,freq=1+Math.floor(rnd()*3),ph=rnd()*6.28
+let lum=Math.round(165+rnd()*90),bl=Math.round(45+rnd()*210),rl=Math.round(65+rnd()*120)
+let lw=0.6+rnd()*1.6
+for(let wrap of [-512,0,512]){
+hctx.beginPath();hbctx.beginPath();hrctx.beginPath()
+for(let y=0;y<=512;y+=32){
+let x=x0+wrap+Math.sin(y/512*Math.PI*2*freq+ph)*amp
+if(y===0){hctx.moveTo(x,y);hbctx.moveTo(x,y);hrctx.moveTo(x,y)}
+else{hctx.lineTo(x,y);hbctx.lineTo(x,y);hrctx.lineTo(x,y)}
+}
+hctx.strokeStyle=`rgba(${lum},${lum},${lum},0.34)`;hctx.lineWidth=lw;hctx.stroke()
+hbctx.strokeStyle=`rgba(${bl},${bl},${bl},0.55)`;hbctx.lineWidth=lw*1.05;hbctx.stroke()
+hrctx.strokeStyle=`rgba(${rl},${rl},${rl},0.28)`;hrctx.lineWidth=lw;hrctx.stroke()
+}
+}
+// Subtle skin micro-grain bump + soft tonal map (256x256)
+let sb=mkCanvas(256,256),sbctx=sb.getContext('2d'),sImg=sbctx.createImageData(256,256)
+let sa=mkCanvas(256,256),sactx=sa.getContext('2d'),saImg=sactx.createImageData(256,256)
+for(let y=0;y<256;y++)for(let x=0;x<256;x++){
+let n=Math.sin(x*.42+Math.cos(y*.37)*2.2)*0.35+Math.cos(y*.49-Math.sin(x*.31)*2.1)*0.35+(rnd()-.5)*0.6
+let bv=Math.max(0,Math.min(255,Math.round(128+n*26)))
+let av=Math.max(242,Math.min(255,Math.round(251+n*4)))
+let o=(y*256+x)*4
+sImg.data[o]=sImg.data[o+1]=sImg.data[o+2]=bv;sImg.data[o+3]=255
+saImg.data[o]=av;saImg.data[o+1]=Math.max(238,av-2);saImg.data[o+2]=Math.max(236,av-3);saImg.data[o+3]=255
+}
+sbctx.putImageData(sImg,0,0)
+sactx.putImageData(saImg,0,0)
+// Fine woven fabric bump map (256x256)
+let fb=mkCanvas(256,256),fbctx=fb.getContext('2d'),fImg=fbctx.createImageData(256,256)
+for(let y=0;y<256;y++)for(let x=0;x<256;x++){
+let warp=Math.sin(x*Math.PI/2.5),weft=Math.sin(y*Math.PI/2.5)
+let twill=Math.sin((x+y)*Math.PI/4)*0.35
+let v=Math.max(0,Math.min(255,Math.round(128+(warp*weft*0.55+twill+(rnd()-.5)*0.18)*52)))
+let o=(y*256+x)*4
+fImg.data[o]=fImg.data[o+1]=fImg.data[o+2]=v;fImg.data[o+3]=255
+}
+fbctx.putImageData(fImg,0,0)
+return {
+hairMap:toTex(hc,true,1.6,1),
+hairBump:toTex(hb,false,1.6,1),
+hairRough:toTex(hr,false,1.6,1),
+skinMap:toTex(sa,true,3,3),
+skinBump:toTex(sb,false,4,4),
+fabricBump:toTex(fb,false,5,5)
+}
+})()
+scene.add(new Q.HemisphereLight(0xfffaf8,0xf6dfeb,1.55))
+for(let [x,y,z,power,col] of [[-4,6,7,1.45,0xfffbf6],[4,4,-5,1.65,0xfff2fa],[5,2,5,.58,0xeef6ff],[0,-3,5,.32,0xffe8dc]]){
+let l=new Q.DirectionalLight(col,power);l.position.set(x,y,z);scene.add(l)}
 function frame(){
 if(!renderer||!body)return
 let w=stage.clientWidth||350,h=stage.clientHeight||500
@@ -422,7 +551,7 @@ body.rotation.y=angle;body.rotation.z=walking?.012*Math.sin((performance.now()-r
 renderer.render(scene,cam)
 }
 function resize(){if(!renderer)return
-renderer.setPixelRatio(Math.min(2.5,devicePixelRatio+0.65));renderer.setSize(stage.clientWidth,stage.clientHeight,false);frame()}
+renderer.setPixelRatio(Math.min(3,Math.max(2,devicePixelRatio||1)));renderer.setSize(stage.clientWidth,stage.clientHeight,false);frame()}
 new ResizeObserver(resize).observe(stage)
 let drag
 let lastBrow,headMesh=null,brush=0,paintStroke=null,brushZoom=true,paired=true,hoverDot=document.createElement('span')
@@ -639,46 +768,75 @@ function build(judgeSeat=false){
 if(!judgeSeat){
 zoom=t==5&&!hairTab||t==8||t==9&&jtab!=1
 if(!renderer){$('#flat').innerHTML=render('0 -12 300 615',doll()+jewelrySVG());canvas.hidden=true;$('#spin').innerText='Für die 3D-Ansicht bitte WebGL aktivieren';return}
-if(body){scene.remove(body);body.traverse(o=>{if(o.geometry){o.geometry.dispose();o.material.map?.dispose();o.material.dispose()}})}
+if(body){scene.remove(body);body.traverse(o=>{if(o.geometry){o.geometry.dispose();if(o.material.map&&!o.material.userData?.sharedMap)o.material.map.dispose();o.material.dispose()}})}
 body=new Q.Group();scene.add(body)
 }
 let rig=judgeSeat?new Q.Group():body,me=rig,skinC=skin(),H=hair[T[5]],C=k=>colors[T[k]],d=S[0],u=S[1],b=S[2],sh=S[3],ha=S[5],veil=S[7],cloth=d>=0?C(0):u<0?'#fff5ee':C(1),bot=d>=0?C(0):b<0?'#7291bc':C(2)
-let target=rig
-function mesh(g,c,x=150,y=300,z=0,shine=0){
-let m=new Q.Mesh(g,new Q.MeshStandardMaterial({color:c,roughness:.72-shine*.4,metalness:shine,side:Q.DoubleSide}));m.position.set(x-150,300-y,z);target.add(m);return m}
-function ball(x,y,z,a,b,r,c,shine=0){let m=mesh(new Q.SphereGeometry(1,36,24),c,x,y,z,shine);m.scale.set(a,b,r);return m}
-function tube(points,r,c,shine=0){
+let target=rig,matMode=null
+function makeMat(c,shine=0,kind=matMode){
+let resolved=kind||(shine>0?'metal':c===skinC?'skin':'fabric')
+let baseCol=new Q.Color(c)
+if(resolved==='hair'){
+let sheenCol=baseCol.clone().lerp(new Q.Color('#fff5ea'),.52)
+let mat=new Q.MeshPhysicalMaterial({color:baseCol,map:procTex.hairMap,bumpMap:procTex.hairBump,bumpScale:3.4,roughnessMap:procTex.hairRough,roughness:.52,metalness:.06,sheen:.78,sheenRoughness:.34,sheenColor:sheenCol,clearcoat:.24,clearcoatRoughness:.30,side:Q.DoubleSide})
+mat.userData.sharedMap=true
+return mat
+}
+if(resolved==='skin'){
+let subCol=baseCol.clone().lerp(new Q.Color('#ff8f7c'),.34)
+let mat=new Q.MeshPhysicalMaterial({color:baseCol,map:procTex.skinMap,bumpMap:procTex.skinBump,bumpScale:.34,roughness:.54,metalness:0,sheen:.42,sheenRoughness:.62,sheenColor:subCol,clearcoat:.06,clearcoatRoughness:.52,side:Q.DoubleSide})
+mat.userData.sharedMap=true
+return mat
+}
+if(resolved==='metal'){
+return new Q.MeshPhysicalMaterial({color:baseCol,roughness:Math.max(.14,.58-shine*.65),metalness:Math.min(.92,shine*1.45),clearcoat:.38,clearcoatRoughness:.18,side:Q.DoubleSide})
+}
+let fSheen=baseCol.clone().lerp(new Q.Color('#ffffff'),.42)
+return new Q.MeshPhysicalMaterial({color:baseCol,bumpMap:procTex.fabricBump,bumpScale:.95,roughness:.76,metalness:.02,sheen:.46,sheenRoughness:.68,sheenColor:fSheen,side:Q.DoubleSide})
+}
+function mesh(g,c,x=150,y=300,z=0,shine=0,kind=matMode){
+let m=new Q.Mesh(g,makeMat(c,shine,kind));m.position.set(x-150,300-y,z);target.add(m);return m}
+function ball(x,y,z,a,b,r,c,shine=0,kind=matMode){let m=mesh(new Q.SphereGeometry(1,44,28),c,x,y,z,shine,kind);m.scale.set(a,b,r);return m}
+function tube(points,r,c,shine=0,kind=matMode){
 let pts=points.map(([x,y,z])=>new Q.Vector3(x-150,300-y,z))
-return mesh(new Q.TubeGeometry(new Q.CatmullRomCurve3(pts),Math.max(14,points.length*2),r,10,false),c,150,300,0,shine)}
-function ring(x,y,z,a,b,r,c,s=0){return tube(Array.from({length:41},(_,i)=>[x+a*Math.cos(i*Math.PI/20),y,z+b*Math.sin(i*Math.PI/20)]),r,c,s)}
+return mesh(new Q.TubeGeometry(new Q.CatmullRomCurve3(pts),Math.max(18,points.length*2),r,14,false),c,150,300,0,shine,kind)}
+function ring(x,y,z,a,b,r,c,s=0,kind=matMode){return tube(Array.from({length:45},(_,i)=>[x+a*Math.cos(i*Math.PI/22),y,z+b*Math.sin(i*Math.PI/22)]),r,c,s,kind)}
 function paint(m,art,rect,base,transparent=false){
 let im=new Image(),[x,y,w,h]=rect
 im.onload=()=>{if(!judgeSeat&&me!==body)return
 let a=document.createElement('canvas');a.width=im.width;a.height=im.height;let ctx=a.getContext('2d')
 if(!transparent){ctx.fillStyle=base;ctx.fillRect(0,0,a.width,a.height)}
 ctx.drawImage(im,0,0)
-let map=new Q.CanvasTexture(a);map.colorSpace=Q.SRGBColorSpace
-m.material.map=map;if(m===headMesh){let clean=document.createElement('canvas');clean.width=a.width;clean.height=a.height;clean.getContext('2d').drawImage(a,0,0);m.userData.clean=clean;m.userData.overlay=clean.cloneNode();texturePaint(m)}m.material.color.set(0xffffff);m.material.needsUpdate=true;m.visible=true;if(judgeSeat)juryFrame();else frame()}
+let map=new Q.CanvasTexture(a);map.colorSpace=Q.SRGBColorSpace;map.anisotropy=maxAniso;map.minFilter=Q.LinearMipmapLinearFilter;map.magFilter=Q.LinearFilter
+if(m.material.map&&!m.material.userData?.sharedMap)m.material.map.dispose()
+m.material.map=map;m.material.userData.sharedMap=false
+if(m===headMesh){let clean=document.createElement('canvas');clean.width=a.width;clean.height=a.height;clean.getContext('2d').drawImage(a,0,0);m.userData.clean=clean;m.userData.overlay=clean.cloneNode();texturePaint(m)}m.material.color.set(0xffffff);m.material.needsUpdate=true;m.visible=true;if(judgeSeat)juryFrame();else frame()}
 if(transparent){m.visible=false;m.material.transparent=true;m.material.alphaTest=.09}
-im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(render(rect.join(' '),art).replace('<svg ','<svg width="'+w*(w==144?5:3)+'" height="'+h*(w==144?5:3)+'" '))
+let scaleFactor=w==144?8:5
+im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(render(rect.join(' '),art).replace('<svg ','<svg width="'+w*scaleFactor+'" height="'+h*scaleFactor+'" '))
 }
-function shape(rows,c,art,rect,pleat=0,depth=0){
-let pos=[],uv=[],idx=[],N=rect?.[2]===144?184:64
+function shape(rows,c,art,rect,pleat=0,depth=0,kind=matMode){
+let isHairLock=(kind==='hair'&&!rect&&depth>0)
+let pos=[],uv=[],idx=[],N=rect?.[2]===144?192:isHairLock?44:76
 rows.forEach(([y,a,b,x=150,z=0],j)=>{
+let vCoord=rows.length>1?j/(rows.length-1):0
 for(let n=0;n<=N;n++){
-let phi=(n/N-.5)*Math.PI*2,f=1+pleat*Math.cos(14*phi)*j/rows.length,X=x+a*Math.sin(phi)*f,Z=z+b*Math.cos(phi)*f
+let phi=(n/N-.5)*Math.PI*2
+let flute=isHairLock?(1+.048*Math.cos(6*phi)+.024*Math.cos(12*phi+.6)):1
+let f=(1+pleat*Math.cos(14*phi)*j/rows.length)*flute,X=x+a*Math.sin(phi)*f,Z=z+b*Math.cos(phi)*f
 pos.push(X-150,300-y,Z)
 if(rect)uv.push(Math.cos(phi)<0?.002:(X-rect[0])/rect[2],1-(y-rect[1])/rect[3])
+else uv.push((n/N)*(kind==='hair'?2.2:1),1-vCoord)
 if(j&&n){let l=j*(N+1)+n;idx.push(l-N-2,l-1,l,l-N-2,l,l-N-1)}
 }})
-let g=new Q.BufferGeometry();g.setAttribute('position',new Q.Float32BufferAttribute(pos,3));if(rect)g.setAttribute('uv',new Q.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals()
-let obj=mesh(g,c);if(art)paint(obj,art,rect,c)
+let g=new Q.BufferGeometry();g.setAttribute('position',new Q.Float32BufferAttribute(pos,3));g.setAttribute('uv',new Q.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals()
+let obj=mesh(g,c,150,300,0,0,kind);if(art)paint(obj,art,rect,c)
 return obj
 }
-function panel(art,x,y,w,h,z){let obj=mesh(new Q.PlaneGeometry(w,h),'white',x+w/2,y+h/2,z)
+function panel(art,x,y,w,h,z){let obj=mesh(new Q.PlaneGeometry(w,h),'white',x+w/2,y+h/2,z,0,'fabric')
 paint(obj,art,[x,y,w,h],'white',true)}
 const gold='#f5b854',pearl='#fff6ea'
-function ribbon(x,y,z,c){for(let s of [-1,1])ball(x+s*10,y,z,12,8,5,c).rotation.z=s*.3;ball(x,y,z+3,5,6,5,c)}
+function ribbon(x,y,z,c){for(let s of [-1,1])ball(x+s*10,y,z,12,8,5,c,0,'fabric').rotation.z=s*.3;ball(x,y,z+3,5,6,5,c,0,'fabric')}
 let headStart=rig.children.length
 function adjustHead(from){
 for(let m of target.children.slice(from)){
@@ -686,39 +844,44 @@ m.scale.multiply(new Q.Vector3(.84,.9,.86))
 m.position.x*=.84;m.position.y=150+(m.position.y-150)*.9;m.position.z*=.86
 }}
 let faceRows=[]
-for(let j=0;j<=120;j++){
-let q=Math.PI*j/120,cy=88-68*Math.cos(q),r=Math.sin(q)
-let jaw= Math.max(0,cy-109)/45
-faceRows.push([cy,62*r*(1-.16*jaw+.045*Math.exp(-((cy-143)**2)/54)),60*r,150,4+11*jaw])}
-let faceObject=shape(faceRows,skinC,features(H,F,!judgeSeat),[78,20,144,144]);if(!judgeSeat){headMesh=faceObject;headMesh.userData.brow=lastBrow;headMesh.userData.lip=!!chosen(0)?.[2]}let facial=faceObject.geometry
+for(let j=0;j<=136;j++){
+let q=Math.PI*j/136,cy=88-68*Math.cos(q),r=Math.sin(q)
+let jaw=Math.max(0,cy-109)/45
+faceRows.push([cy,62*r*(1-.16*jaw+.048*Math.exp(-((cy-143)**2)/54)),60*r,150,4+11*jaw])}
+let faceObject=shape(faceRows,skinC,features(H,F,!judgeSeat),[78,20,144,144],0,0,'skin');if(!judgeSeat){headMesh=faceObject;headMesh.userData.brow=lastBrow;headMesh.userData.lip=!!chosen(0)?.[2]}let facial=faceObject.geometry
 let fp=facial.attributes.position
 for(let k=0;k<fp.count;k++){
 let x=fp.getX(k),y=300-fp.getY(k),z=fp.getZ(k)
 if(z<=5)continue
 let bump=(cx,cy,w,h)=>Math.exp(-((Math.abs(x)-cx)**2/(w*w)+(y-cy)**2/(h*h)))
-let depth=bridge(F[1],x,y)+3*bump(24,111,15,12)-2*bump(21,96,12,7)+2*bump(20,85,13,5)+3*bump(0,132,17,7)+4*bump(0,145,13,7)
-fp.setZ(k,z+depth*.95)}
+let depth=bridge(F[1],x,y)+3.5*bump(24,111,15,12)+1.4*bump(34,108,14,10)-2.4*bump(21,96,12,7)+2.2*bump(20,84,13,4.5)+3.4*bump(0,130,15,4.2)+3.8*bump(0,135,13,4.5)-1.2*bump(0,124,4,4)+4.2*bump(0,145,13,7)
+fp.setZ(k,z+depth*.96)}
 facial.computeVertexNormals()
 for(let s of [-1,1]){
-ball(150+61*s,103,14,10,15,10,skinC)
-ball(150+63*s,102,22,5,8,2,new Q.Color(skinC).multiplyScalar(.78))
-ball(150+61*s,113,19,6,6,6,skinC)}
+ball(150+61*s,103,14,10,15,10,skinC,0,'skin')
+ball(150+63*s,102,22,5,8,2,new Q.Color(skinC).multiplyScalar(.78),0,'skin')
+ball(150+61*s,113,19,6,6,6,skinC,0,'skin')}
 let front=S[8]||0
 function makeHair(ha,front,veil){
 let FC=hair[T[13]??T[5]]
 if(veil||ha>=0||front){
+let prevMode=matMode
+matMode=veil?'fabric':'hair'
+try{
 let hc=veil?C(7):H
+let tint=(n,col=H)=>new Q.Color(col).multiplyScalar(n)
 ball(150,80,-16,veil?78:72,78,68,hc)
 let cap=[]
 for(let i=0;i<17;i++){let q=i/16*1.46;cap.push([78-75*Math.cos(q),76*Math.sin(q),75*Math.sin(q),150,-3])}
-let crown=shape(cap,hc),scalp=crown.geometry,shades=[]
+let crownN=76
+let crown=shape(cap,hc,null,null,0,0,matMode),scalp=crown.geometry,shades=[]
 let verts=scalp.attributes.position
 for(let k=0;k<verts.count;k++){
-let x=verts.getX(k)/76,z=verts.getZ(k)/75,a=Math.floor(k/65)/16
+let x=verts.getX(k)/76,z=verts.getZ(k)/75,a=Math.floor(k/(crownN+1))/16
 let mix=Math.max(0,Math.min(1,(z+.1)*5))
 let shade=new Q.Color(hc).lerp(new Q.Color(veil?hc:FC),mix)
 shades.push(shade.r,shade.g,shade.b)
-let bang=veil?15:[18,16-14*Math.abs(x),-3+27*x*x,7+24*x,15,14,9+22*x*x,18,19,17][front]
+let bang=veil?15:([18,16-14*Math.abs(x),-3+27*x*x,7+24*x,15,14,9+22*x*x,18,19,17,15-12*Math.abs(x),10+18*x*x,6+22*x,16,15,20][front]??16)
 let lift=(bang-30*x*x)*Math.pow(a,4)
 verts.setY(k,verts.getY(k)+lift)
 if(z>0)verts.setZ(k,verts.getZ(k)-Math.pow(a,12)*19*z)
@@ -730,82 +893,345 @@ scalp.computeVertexNormals()
 if(veil){
 for(let s of [-1,1])tube([[150,39,47],[150+45*s,52,47],[150+65*s,99,26],[150+52*s,142,27],[150,169,40]],14,hc)
 let end=[0,214,238,218,285,195,244][veil]
-shape([[105,75,53,150,-15],[143,74,48,150,-11],[160,73,53,150,-3],[175,75,55],[Math.max(180,end-32),81,55],[end-10,81,56],[end,70,53],[end+1,0,0]],hc,part(7),[50,85,200,220],.025)
+shape([[105,75,53,150,-15],[143,74,48,150,-11],[160,73,53,150,-3],[175,75,55],[Math.max(180,end-32),81,55],[end-10,81,56],[end,70,53],[end+1,0,0]],hc,part(7),[50,85,200,220],.025,0,'fabric')
 tube([[85,127,33],[121,165,57],[187,175,53],[216,159,36]],4,hc)
 }else{
-if(ha>=0){
-const ends=[257,118,155,228,124,269,118,107,326,128,172,198,130,281,118,164,215,356,112]
-let L=ends[ha],wave=[10,0,1,13,0,1,0,0,14,0,4,0,0,15,0,1,9,2,3][ha],vol=[3,10,13,16,18].includes(ha),short=[1,4,6,7,9,12,14,18].includes(ha)
-function lock(y1,y2,path,c=H){
+function lock(y1,y2,path,c=H,steps=28){
 let rows=[]
-for(let j=0;j<=32;j++){
-let q=j/32,[x,z,w,d]=path(q)
-rows.push([y1+q*(y2-y1),Math.max(.15,w),Math.max(.15,d),x,z])}
-shape(rows,c)}
-let tint=n=>new Q.Color(H).multiplyScalar(n)
-if(!short){
-let radius=ha==10?92:vol?77:68
-lock(27,L,q=>[150,-40-14*q,radius*(.85+.14*Math.sin(Math.PI*q))*(1-.32*q**8)*Math.sqrt(1-(1-q)**12),28-7*q])
-for(let i=-5;i<=5;i++){
-let a=i/5,side=Math.abs(a),l=L-(ha==2||ha==11?7:22)*side+4*Math.cos(2*i)
-let amount=ha==16?22:ha==3?16:ha==8?10:7
+for(let j=0;j<=steps;j++){
+let q=j/steps,[x,z,w,d]=path(q)
+rows.push([y1+q*(y2-y1),Math.max(.2,w),Math.max(.2,d),x,z])}
+return shape(rows,c,null,null,0,1,'hair')
+}
+function sculptedBun(cx,cy,cz,rx,ry,rz,col=H,coils=5){
+ball(cx,cy,cz,rx*.86,ry*.82,rz*.86,tint(.94,col))
+for(let k=0;k<coils;k++){
+let pts=[],ang0=k*Math.PI*2/coils
+for(let j=0;j<=22;j++){
+let q=j/22,a=ang0+q*Math.PI*2.4,elev=(q-.5)*ry*1.45,rad=Math.sqrt(Math.max(.12,1-(elev/(ry*1.05))**2))
+pts.push([cx+Math.cos(a)*rx*rad*.94,cy+elev,cz+Math.sin(a)*rz*rad*.94])
+}
+tube(pts,Math.max(4.5,rx*.22),tint(.92+(k%3)*.07,col))
+}
+}
+function braidStrand(xFn,y1,y2,zFn,w0,w1,turns,col=H,tieColor='#d58b7a'){
+for(let i=0;i<3;i++){
+let ph=i*2.094
+lock(y1,y2,q=>{
+let r=(w0+(w1-w0)*q)
+return [xFn(q)+r*.72*Math.sin(q*turns+ph),zFn(q)+r*.55*Math.cos(q*turns+ph),r*.62,r*.56]
+},tint(.9+i*.08,col),34)
+}
+let ex=xFn(1),ez=zFn(1)
+ring(ex,y2-6,ez,w1*1.15,w1,2.8,tieColor,.25,'fabric')
+for(let k=-1;k<=1;k++){
+lock(y2-3,y2+34,q=>[ex+k*4*q,ez-2*q,(w1*.85)*(1-q*q),(w1*.75)*(1-q*q)],tint(.95+k*.05,col),12)
+}
+}
+function ponytailCascade(bx,by,bz,len,spread,dirX,col=H,bandCol='#e5af85'){
+ball(bx,by,bz,20,18,19,tint(.94,col))
+ring(bx,by,bz,21,19,3.4,bandCol,.25,'fabric')
+let nStrands=7
+for(let i=0;i<nStrands;i++){
+let u=(i/(nStrands-1)-.5)*2,ph=i*1.15
+lock(by-4,by+len-Math.abs(u)*24,q=>{
+let arc=Math.sin(q*Math.PI*.85)
+let sx=bx+dirX*(14*arc+18*q)+u*spread*(.35+.75*q)+7*Math.sin(q*7+ph)*q
+let sz=bz-14*arc-12*q+Math.cos(u*1.8)*12*arc+4*Math.cos(q*7+ph)*q
+let w=(13-Math.abs(u)*2.5)*(1-q**3.2)*Math.min(1,Math.sqrt(q*9)+.25)
+return [sx,sz,w,w*.95]
+},tint(.91+(i%3)*.07,col),28)
+}
+}
+
+if(ha>=0){
+// 0..18 existing styles + 19..29 brand new styles
+const ends=[257,118,155,228,124,269,118,107,326,128,172,198,130,281,118,164,215,356,112,275,265,305,295,280,225,112,135,310,255,158]
+let L=ends[ha]??240
+let wave=[10,0,1,13,0,1,0,0,14,0,4,0,0,15,0,1,9,2,3,8,10,0,17,0,7,0,0,0,9,2][ha]??4
+let vol=[3,10,13,16,18,22,24,29].includes(ha)
+let customShort=[1,4,6,7,9,12,14,18,19,21,23,25,26,27,28].includes(ha)
+
+if(!customShort){
+let radius=ha==10?92:ha==29?72:vol?78:69
+let innerLen=ha==24?L-18:L
+lock(27,innerLen,q=>[150,-40-14*q,radius*(.85+.14*Math.sin(Math.PI*q))*(1-.32*q**8)*Math.sqrt(1-(1-q)**12),26-7*q],tint(.93))
+// Main layered outer hair locks (13 strands for richer silhouette & structure)
+let count=ha==16||ha==3?7:6
+for(let i=-count;i<=count;i++){
+let a=i/count,side=Math.abs(a)
+let layerCut=ha==24?(i%2===0?-38:10):ha==2||ha==11||ha==29?-6*side:-22*side
+let l=L+layerCut+5*Math.cos(2.1*i)
+let amount=ha==16?24:ha==3?17:ha==22?13:ha==8?11:7.5
 lock(14,l,q=>{
-let blend=Math.sin(1.5708*Math.min(1,q*(l-14)/80))
-let ripple=wave*Math.sin(amount*q+i*.44)*Math.sin(q*Math.PI*.85)
-let width=vol?18:14,tip=Math.sqrt(Math.max(0,1-q**(ha==2||ha==11?36:8)))
-let x=150+a*radius*(.87+.13*Math.sin(Math.PI*q))*blend+ripple
-let z=-44+(-31+33*side**2)*blend-10*q+wave*.4*Math.cos(q*amount+i)
-return [x,z,width*tip*blend,tip*(vol?23:16)*blend]},tint(.94+.1*Math.cos(i*2)))
+let blend=Math.sin(1.5708*Math.min(1,q*(l-14)/76))
+let phase=ha==22?0.18*i:i*.55
+let ripple=wave*Math.sin(amount*q+phase)*Math.sin(q*Math.PI*.88)
+let flick=ha==24?14*Math.pow(q,4)*Math.sign(a||1):ha==29?-14*Math.pow(q,3.2)*Math.sign(a||1):0
+let width=ha==16?12.5:vol?17:13.5
+let tip=Math.sqrt(Math.max(0,1-q**(ha==2||ha==11||ha==29?28:7)))
+let x=150+a*radius*(.87+.14*Math.sin(Math.PI*q))*blend+ripple+flick
+let z=-43+(-30+33*side**2)*blend-10*q+wave*.48*Math.cos(q*amount+phase)+(ha==29?14*Math.pow(q,3.2):0)
+return [x,z,width*tip*blend,tip*(vol?21:15)*blend]},tint(.91+.12*Math.cos(i*1.9)))
+}
+// Secondary fine surface depth strands for realistic layered movement
+if([0,3,5,8,13,16,17,20,22,24].includes(ha)){
+for(let i=-4;i<=4;i++){
+let a=i/4.3,l=L-26-14*Math.abs(a)+(i%2)*16
+lock(22,l,q=>{
+let blend=Math.sin(1.5708*Math.min(1,q*2.6))
+let sw=(wave+3)*Math.sin((ha==16?22:11)*q+i*.9)*Math.sin(q*Math.PI*.9)
+let x=150+a*(radius+5)*blend+sw
+let z=-49+(-28+28*Math.abs(a))*blend-14*q+(wave*.35)*Math.cos(10*q+i)
+let w=9.5*Math.sqrt(Math.max(0,1-q**5))*blend
+return [x,z,w,w*.88]},tint(1.04+.05*Math.sin(i*3)),22)
 }
 }
+}
+
+// Style-specific sculpted details:
+// 1: High Dutt, 6: Twin Space Buns, 14: Ballerina Bun
 for(let s of [-1,1]){
 if([1,6,14].includes(ha)&&(s==1||ha==6)){
-let x=150+(ha==6?s*60:0)
-ball(x,ha==6?32:17,-39,ha==14?26:34,29,34,H)
-ring(x,ha==6?38:29,-39,ha==14?24:31,32,2.1,tint(1.15))
+let x=150+(ha==6?s*58:0),y=ha==6?30:ha==14?24:15,r=ha==14?27:34
+sculptedBun(x,y,-39,r,r*.84,r,H,ha==14?6:5)
+ring(x,y+11,-39,r*.88,r*.92,2.4,ha==14?pearl:tint(1.16),ha==14?.35:0,'fabric')
 }
+// 4: Twin Zöpfe, 9: Side Ponytail, 12: Twin Flechtzöpfe
 if([4,9,12].includes(ha)&&(ha!=9||s==1)){
 let y=ha==9?59:96,x=150+s*(ha==9?63:62)
-ball(x+s*9,y+8,-41,ha==12?17:24,23,ha==12?16:22,H)
 if(ha==12){
-for(let i=0;i<3;i++)lock(y,274,q=>[x+s*(10+10*Math.sin(q*24+i*2.094)),-43+8*Math.cos(q*24+i*2.094),12-5*q,11-4*q],tint(.9+i*.1))
-ring(x+s*10,267,-43,14,12,3,'#d58b7a')
-lock(269,303,q=>[x+s*10,-43,13*(1-q*q),11*(1-q*q)])
+ball(x+s*8,y+6,-40,16,15,15,tint(.95))
+braidStrand(q=>x+s*(10+6*Math.sin(q*3)),y,274,q=>-43-4*q,13,7,24,H,'#d58b7a')
 }else{
-lock(y,y+189,q=>[x+s*(11+16*Math.sin(q*3.4)+7*Math.sin(q*8)),-40-8*q,25*(1-q**3),23*(1-q**3)])
-ring(x+s*11,y+8,-40,24,21,3,'#e5af85')}
+ponytailCascade(x+s*10,y+8,-40,192,ha==9?24:20,s*(ha==9?1.2:0.75),H,'#e5af85')
 }
 }
+}
+
+// 7: Textured Layered Pixie Cut
+if(ha==7){
+for(let i=-4;i<=4;i++){
+let a=i/4
+lock(24,112-Math.abs(a)*16,q=>[150+a*64*(.75+.25*q),-30-32*(1-Math.abs(a)*.6)+6*q,12*(1-q**3),11*(1-q**3)],tint(.93+(i%2)*.09),18)
+}
+}
+
+// 10: Natural Afro & 18: Short Curly Crop
 if(ha==10||ha==18){
-let r=ha==10?92:75
-let puff=ball(150,ha==10?73:63,-28,r,ha==10?91:68,r,H)
+let r=ha==10?90:73,cy=ha==10?72:60,cz=ha==10?-26:-22
+let puff=ball(150,cy,cz,r,ha==10?88:64,r,tint(.92))
 let puffPos=puff.geometry.attributes.position
 for(let j=0;j<puffPos.count;j++){
-let v=new Q.Vector3().fromBufferAttribute(puffPos,j),f=1+.048*Math.cos(15*v.x)*Math.cos(14*v.y)*Math.sin(17*v.z)
+let v=new Q.Vector3().fromBufferAttribute(puffPos,j)
+let f=1+.065*Math.cos(17*v.x)*Math.cos(16*v.y)*Math.sin(18*v.z)+.03*Math.sin(29*v.x+23*v.y)
 puffPos.setXYZ(j,v.x*f,v.y*f,v.z*f)}
 puff.geometry.computeVertexNormals()
+// Sculpted individual curl clusters along silhouette
+let clusterCount=ha==10?34:22
+for(let k=0;k<clusterCount;k++){
+let phi=Math.acos(1-2*(k+.5)/clusterCount),th=k*2.39996
+let sx=Math.sin(phi)*Math.cos(th),sy=Math.cos(phi),sz=Math.sin(phi)*Math.sin(th)
+if(sz>.42&&sy<.25)continue
+let rad=ha==10?(14+(k%4)*3.2):(10+(k%3)*2.5)
+ball(150+sx*r*.93,cy-sy*(ha==10?86:62)*.9,cz+sz*r*.93,rad,rad*.92,rad,tint(.88+(k%4)*.06))
 }
 }
-if(front==9)tube(Array.from({length:28},(_,j)=>{let q=j/27;return [152+Math.cos(q*7)*16*(1-.58*q),47+20*q+6*Math.sin(q*7),59+5*q]}),4,FC)
-if(front==5)for(let j=-3;j<=3;j++){
-let rows=[]
-for(let k=0;k<=24;k++){
-let q=k/24,r=11*(1-q**4)
-rows.push([27+q*(45-5*Math.cos(j)),r+.2,r+.2,150+j*16+6*Math.sin(q*7+j),47-2*Math.abs(j)+10*q+4*Math.cos(q*7+j)])}
-shape(rows,FC)}
-if(front==8)ball(145,30,40,52,24,29,FC).rotation.z=.22
+
+// 19: Hoher Pferdeschwanz (High Sleek Ponytail)
+if(ha==19){
+ponytailCascade(150,24,-48,255,34,0,H,tint(1.12))
+ring(150,26,-48,22,20,4.5,tint(.96))
+}
+
+// 20: Halboffen (Half-Up Top Knot + Flowing Waves)
+if(ha==20){
+sculptedBun(150,22,-22,23,19,22,H,4)
+ring(150,30,-22,20,20,2.6,gold,.38,'fabric')
+}
+
+// 21: Fischgrätzopf (Central Thick Fishtail Braid)
+if(ha==21){
+for(let s of [-1,1])lock(34,118,q=>[150+s*(58*(1-q*.75)),-34-16*q,15*(1-q*.3),14*(1-q*.3)],tint(.95),18)
+for(let k=0;k<22;k++){
+let y=104+k*8.6,t=k/22,w=22*(1-t*.52)
+for(let s of [-1,1]){
+tube([[150+s*w*1.1,y-4,-46],[150+s*w*.45,y+2,-53],[150,y+7,-50]],Math.max(4.5,8.5-t*3.8),tint(.91+((k+(s>0?1:0))%3)*.06))
+}
+}
+ring(150,292,-49,12,11,3.2,'#e5af85',.25,'fabric')
+for(let k=-1;k<=1;k++)lock(290,328,q=>[150+k*5*q,-49-2*q,10*(1-q*q),9*(1-q*q)],tint(.95+k*.05),12)
+}
+
+// 23: Boxer-Braids (Twin Dutch Braids hugging head & falling down back)
+if(ha==23){
+for(let s of [-1,1]){
+for(let k=0;k<9;k++){
+let q=k/8,ang=q*1.65
+let x=150+s*(22+22*Math.sin(q*2.2)),y=18+98*q,z=26-74*Math.sin(ang*.95)
+ball(x,y,z,11,10,11,tint(.92+(k%2)*.09))
+}
+braidStrand(q=>150+s*(44+7*Math.sin(q*2.4)),106,294,q=>-48-4*q,13,7,26,H,'#c86384')
+}
+}
+
+// 25: Undercut / Modern Structured Fade
+if(ha==25){
+for(let i=-4;i<=4;i++){
+let a=i/4
+tube([[150+a*38,24,26],[150+a*42+6,8,-4],[150+a*34+4,16,-42],[150+a*28,44,-66]],11.5-Math.abs(a)*2.8,tint(.93+(i%3)*.06))
+}
+}
+
+// 26: Messy Bun + Loose Neck Tendrils
+if(ha==26){
+sculptedBun(150,16,-30,36,30,34,H,7)
+for(let k=0;k<4;k++){
+let a=k*1.57+.4
+tube([[150+Math.cos(a)*26,18,-30+Math.sin(a)*22],[150+Math.cos(a+.7)*40,5,-30+Math.sin(a+.7)*34],[150+Math.cos(a+1.4)*24,26,-30+Math.sin(a+1.4)*20]],5.5,tint(1.06))
+}
+for(let s of [-1,1])lock(92,188,q=>[150+s*(52+10*Math.sin(q*6)),-26-8*q+16*q,5.5*(1-q**2.5),5*(1-q**2.5)],tint(1.04),20)
+}
+
+// 27: Box Braids (18 individual sculpted braided strands with subtle gold cuffs)
+if(ha==27){
+let nBraids=16
+for(let i=0;i<nBraids;i++){
+let a=(i/(nBraids-1)-.5)*2,side=Math.abs(a)
+let len=288+Math.sin(i*1.9)*26-side*18
+let bx=150+a*74,bz=-38+side*34
+let pts=[]
+for(let j=0;j<=18;j++){
+let q=j/18
+pts.push([bx+Math.sin(q*18+i)*2.4+a*12*q,34+q*(len-34),bz-14*(1-side)+Math.cos(q*18+i)*2.2-6*q])
+}
+tube(pts,5.2,tint(.88+(i%4)*.06))
+if(i%3===0){
+let cuffY=160+(i%5)*22
+let q=(cuffY-34)/(len-34)
+ring(bx+a*12*q,cuffY,bz-14*(1-side)-6*q,5.9,5.9,1.8,gold,.55,'metal')
+}
+}
+}
+
+// 28: Space-Zöpfe (High Twin Energetic Pigtails)
+if(ha==28){
+for(let s of [-1,1]){
+ponytailCascade(150+s*56,34,-34,218,22,s*1.05,H,'#ee7ca4')
+}
+}
+}
+
+// --- FRONT HAIRSTYLES (0..15) with sculpted 3D strands ---
+// 2: Gerader Pony (Structured Multi-Strand Full Bangs)
+if(front==2){
+for(let i=-4;i<=4;i++){
+let a=i/4,cx=150+a*50
+lock(24,78+Math.cos(a*1.4)*5,q=>[cx+a*6*q,48-Math.abs(a)*16+16*Math.sin(q*1.6)-4*q*q,11.5*(1-q**4),6.5*(1-q**3)],tint(.93+(i%3)*.06,FC),16)
+}
+}
+// 6: Kurzpony (Feathered Short Micro-Bangs)
+if(front==6){
+for(let i=-4;i<=4;i++){
+let a=i/4,cx=150+a*49
+lock(25,63+(i%2)*4,q=>[cx+a*5*q,49-Math.abs(a)*15+15*Math.sin(q*1.5),10*(1-q**3.5),5.8*(1-q**3)],tint(.94+(i%3)*.06,FC),14)
+}
+}
+// 9: Stirnlocke
+if(front==9)tube(Array.from({length:28},(_,j)=>{let q=j/27;return [152+Math.cos(q*7)*16*(1-.58*q),47+20*q+6*Math.sin(q*7),59+5*q]}),4.2,FC)
+// 5: Lockenpony (9 sculpted bouncing spiral curls)
+if(front==5)for(let j=-4;j<=4;j++){
+lock(26,72-5*Math.cos(j),q=>{
+let r=9.8*(1-q**4)
+return [150+j*13.5+6*Math.sin(q*8+j),47-2.2*Math.abs(j)+11*q+4.5*Math.cos(q*8+j),r+.2,r+.2]
+},tint(.93+(j%3)*.06,FC),22)
+}
+// 8: Tolle (Structured Multi-Strand Voluminous Quiff)
+if(front==8){
+for(let i=-3;i<=3;i++){
+let a=i/3
+tube([[150+a*34,48,48-Math.abs(a)*12],[146+a*30,22,56-Math.abs(a)*10],[144+a*28,16,28],[148+a*26,28,-12]],11.5-Math.abs(a)*2.2,tint(.94+(i%3)*.06,FC))
+}
+}
+// 1, 3, 4, 7: Parted / Wavy / Long Face-Framing Strands (upgraded with layered inner+outer strands)
 if([1,3,4,7].includes(front))for(let side of [-1,1]){
-let L=front==7?231:front==4?174:front==3?123:111
-let rows=[]
-for(let j=0;j<=32;j++){
-let q=j/32,y=34+(L-34)*q,g=Math.min(1,(y-34)/57),sw=front==4?10*Math.sin(q*10):front==7?4*Math.sin(q*6):0
-let x=150+side*(22+39*Math.sin(g*1.57)+sw)+(front==3?18*(1-g):0)
-let r=(front==7?11:14)*(1-q**3)*Math.min(1,Math.sqrt(q*10))+.3
-let tuck=Math.max(0,Math.min(1,(y-63)/32))
-tuck=tuck*tuck*(3-2*tuck)
-rows.push([y,r,r*.91,x+side*(4*Math.sin(tuck*Math.PI)-sw*tuck*(y<122?1:Math.max(0,1-(y-122)/28))),48-15*g+9*Math.sin(g*Math.PI)-53*tuck])}
-shape(rows,FC)}
+let L=front==7?236:front==4?180:front==3?128:116
+for(let layer of [0,1]){
+lock(34,L-layer*18,q=>{
+let y=34+(L-layer*18-34)*q,g=Math.min(1,(y-34)/57)
+let sw=front==4?(10+layer*3)*Math.sin(q*10+layer):front==7?5*Math.sin(q*6+layer):0
+let x=150+side*(20+layer*6+39*Math.sin(g*1.57)+sw)+(front==3?18*(1-g):0)
+let r=(front==7?10.5:13.5)*(1-layer*.28)*(1-q**3)*Math.min(1,Math.sqrt(q*10))+.3
+let tuck=Math.max(0,Math.min(1,(y-63)/32));tuck=tuck*tuck*(3-2*tuck)
+return [x+side*(4*Math.sin(tuck*Math.PI)-sw*tuck*(y<122?1:Math.max(0,1-(y-122)/28))),49+layer*4-15*g+9*Math.sin(g*Math.PI)-53*tuck,r,r*.88]
+},tint(layer?1.05:.95,FC),30)
 }
+}
+// 10: Curtain Bangs (Layered sweeping cheekbone-framing curtain bangs)
+if(front==10){
+for(let side of [-1,1])for(let k=0;k<3;k++){
+let len=102+k*24
+lock(30,len,q=>{
+let flare=Math.sin(q*Math.PI*.85)
+let x=150+side*(6+k*7+56*Math.pow(q,.72)+8*Math.sin(q*4))
+let z=56-k*4-18*q-26*Math.pow(q,2.4)+8*flare
+let r=(10.5-k*1.6)*(1-q**2.8)*Math.min(1,Math.sqrt(q*8)+.2)
+return [x,z,r,r*.75]
+},tint(.93+k*.07,FC),24)
+}
+}
+// 11: Wispy Pony (Airy Korean-style feathered bangs)
+if(front==11){
+for(let i=-3;i<=3;i++){
+let a=i/3
+lock(28,79+(i%2===0?6:-4),q=>[150+a*44+Math.sin(q*3+i)*2.5,52-Math.abs(a)*14+14*Math.sin(q*1.5),5.6*(1-q**2.2),4.2*(1-q**2.2)],tint(.94+(i%3)*.06,FC),16)
+}
+}
+// 12: Schräger Pony (Sleek Diagonal Side-Swept Fringe)
+if(front==12){
+for(let k=0;k<5;k++){
+let yEnd=64+k*12
+lock(24,yEnd,q=>{
+let x=116+k*10+q*(86-k*7)
+let z=49+16*Math.sin(q*Math.PI*.75)-Math.abs(x-150)*.34
+let r=(10.5-k*.9)*(1-q**3.2)*Math.min(1,Math.sqrt(q*9)+.25)
+return [x,z,r,r*.7]
+},tint(.92+(k%3)*.07,FC),20)
+}
+}
+// 13: Flechtkranz (3D Braided Halo Headband across front hairline)
+if(front==13){
+for(let i=0;i<3;i++){
+let pts=[],ph=i*2.094
+for(let j=0;j<=36;j++){
+let q=j/36,ang=(q-.5)*Math.PI*1.12
+let bx=150+Math.sin(ang)*67,by=32+Math.pow(Math.abs(q-.5)*2,1.8)*42,bz=42*Math.cos(ang)+12
+pts.push([bx+Math.cos(q*26+ph)*3.2,by+Math.sin(q*26+ph)*4.2,bz+Math.cos(q*26+ph)*2.8])
+}
+tube(pts,5.4,tint(.91+i*.08,FC))
+}
+}
+// 14: Baby-Locken (Sculpted spiral curls framing temples & forehead)
+if(front==14){
+for(let i=-3;i<=3;i++){
+let a=i/3,side=i<0?-1:1,len=64+Math.abs(a)*38
+let pts=[]
+for(let j=0;j<=24;j++){
+let q=j/24
+pts.push([150+a*52+Math.cos(q*11+i)*5.5*(1-q*.4),34+q*(len-34),55-Math.abs(a)*16+Math.sin(q*11+i)*4.5-10*q*Math.abs(a)])
+}
+tube(pts,3.6,tint(.94+(i%3)*.06,FC))
+}
+}
+// 15: Zurückgekämmt (Slicked-back structured volume)
+if(front==15){
+for(let i=-4;i<=4;i++){
+let a=i/4
+tube([[150+a*42,46,45-Math.abs(a)*14],[150+a*45,22,22-Math.abs(a)*10],[150+a*40,14,-18],[150+a*34,36,-56]],9.5-Math.abs(a)*1.5,tint(.92+(i%3)*.07,FC))
+}
+}
+}
+}finally{matMode=prevMode}
 }
 }
 let headEnd=rig.children.length
@@ -818,7 +1244,9 @@ if(t!=5||me!==rig||page!=hairTab)return
 let btn=$('article').children[idx]
 if(!btn)return
 if(!rig.children[headStart].material.map){requestAnimationFrame(nextThumb);return}
+let tr=ensureThumbRenderer()
 let temp=new Q.Group(),world=new Q.Scene()
+if(thumbEnv)world.environment=thumbEnv
 for(let light of scene.children)if(light.isLight)world.add(light.clone())
 world.add(temp)
 for(let m of rig.children.slice(headStart,headEnd))temp.add(m.clone())
@@ -830,10 +1258,10 @@ let bounds=new Q.Box3().setFromObject(temp),top=bounds.max.y+8,low=bounds.min.y-
 let h=page?Math.max(189,top-low):196,mid=page?(top+low)/2:top-98
 let smallCam=new Q.OrthographicCamera(-h/2,h/2,mid+h/2,mid-h/2,1,1600)
 smallCam.position.z=800
-if(!thumbnailRenderer){thumbnailRenderer=new Q.WebGLRenderer({antialias:true,alpha:true});thumbnailRenderer.setSize(196,196)}
-thumbnailRenderer.render(world,smallCam)
-let img=document.createElement('canvas');img.width=img.height=196;img.style='height:75%;max-width:100%;display:block;margin:0 auto 3px;object-fit:contain'
-img.getContext('2d').drawImage(thumbnailRenderer.domElement,0,0)
+tr.setSize(320,320)
+tr.render(world,smallCam)
+let img=document.createElement('canvas');img.width=img.height=320;img.style='height:75%;max-width:100%;display:block;margin:0 auto 3px;object-fit:contain'
+img.getContext('2d').drawImage(tr.domElement,0,0)
 btn.firstElementChild.replaceWith(img)
 for(let m of temp.children.slice(headEnd-headStart)){m.geometry.dispose();m.material.dispose()}
 idx++;requestAnimationFrame(nextThumb)
@@ -841,7 +1269,7 @@ idx++;requestAnimationFrame(nextThumb)
 requestAnimationFrame(nextThumb)
 }
 
-tube([[150,134,0],[150,178,0]],14,skinC)
+shape([[134,13.5,14],[152,13.5,14],[164,18,16.5],[172,36,22],[178,42,24]],skinC,null,null,0,0,'skin')
 let skirt=d>=0||[0,2,3,7,9,10,11,13].includes(b)||(b>=15&&b<=32&&b%2==1)
 let end=d>=0?([390,468,367,553,353,412,375,535,426,552,349,480,403,541,370,461,505,422][d]||550):([363,530,520,395,362,545,530,438,442,399,359,375,548,548,548,360,540,435,527,399,547,545,371,386,540,365,545,500,443,415,511,551,391,528,543,536,548,381,550][b]||335)
 let width=d>=0?([87,106,88,106,88,88,94,73,86,125,81,63,94,73,86,63,81,101,88,80,106,92,100,117][d]):([87,0,106,88,0,0,0,89,0,72,81,65,0,85,0,84,0,101,0,79,0,94,0,56,0,100,0,97,0,71,0,101][b]||70)
@@ -1168,11 +1596,11 @@ renderPending=true
 requestAnimationFrame(()=>{
 renderPending=false
 if(!showing||!juryScene)return
-if(!thumbnailRenderer)thumbnailRenderer=new Q.WebGLRenderer({antialias:true,alpha:true})
-thumbnailRenderer.setSize(1540,612)
-thumbnailRenderer.render(juryScene,judgeCamera)
-let c=$('#judges').getContext('2d');c.clearRect(0,0,1540,612);c.drawImage(thumbnailRenderer.domElement,0,0)
-thumbnailRenderer.setSize(196,196)
+let tr=ensureThumbRenderer()
+tr.setSize(1540,612)
+tr.render(juryScene,judgeCamera)
+let c=$('#judges').getContext('2d');c.clearRect(0,0,1540,612);c.drawImage(tr.domElement,0,0)
+tr.setSize(320,320)
 })}
 function openJury(){
 $('main').classList.add('live')
@@ -1186,7 +1614,9 @@ let saved=[who,S,T,F],cast=[
 [4,0,0,2,0,19,5,0,3,4]]
 try{
 if(renderer){
+ensureThumbRenderer()
 juryScene=new Q.Scene()
+if(thumbEnv)juryScene.environment=thumbEnv
 for(let lamp of scene.children)if(lamp.isLight)juryScene.add(lamp.clone())
 judgeCamera=new Q.OrthographicCamera(-423,423,324,-12,1,1800);judgeCamera.position.z=1000
 }
