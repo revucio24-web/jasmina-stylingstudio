@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#a63166">
-  <title>Jasmina • Realistischer 3D-Prototyp</title>
+  <title>Jasmina • 3D-Avatar-Studio (VRM)</title>
   <style>
     * { box-sizing: border-box; }
     body {
@@ -23,7 +23,7 @@
       flex-wrap: wrap;
       gap: 10px;
       padding: 12px 20px;
-      background: #ffffffcc;
+      background: #ffffffd6;
       backdrop-filter: blur(10px);
       border-bottom: 1px solid #efd5e2;
     }
@@ -55,7 +55,7 @@
     main {
       flex: 1;
       display: grid;
-      grid-template-columns: minmax(0, 1.35fr) 360px;
+      grid-template-columns: minmax(0, 1.35fr) 365px;
       gap: 18px;
       max-width: 1360px;
       width: 100%;
@@ -68,8 +68,9 @@
       overflow: hidden;
       min-height: 580px;
       height: calc(100svh - 104px);
-      background: radial-gradient(circle at 50% 34%, #fffdf9 0%, #f5e2ea 58%, #e4c6d5 100%);
+      background: radial-gradient(circle at 50% 34%, #fffdf9 0%, #f6e1eb 58%, #e4c1d5 100%);
       box-shadow: 0 20px 50px #4f203b1a;
+      transition: background .35s;
     }
     #viewport {
       width: 100%;
@@ -82,15 +83,28 @@
     #loader {
       position: absolute;
       inset: 0;
-      display: grid;
-      place-items: center;
-      background: #fff8f4d9;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      background: #fff8f4e0;
+      backdrop-filter: blur(4px);
       font-weight: 600;
       color: #7d2c52;
       z-index: 4;
       transition: opacity .35s;
     }
     #loader.done { opacity: 0; pointer-events: none; }
+    .spinner {
+      width: 34px;
+      height: 34px;
+      border: 3.5px solid #f0cde0;
+      border-top-color: #a63166;
+      border-radius: 50%;
+      animation: spin .85s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
     #camBar {
       position: absolute;
       bottom: 14px;
@@ -98,7 +112,7 @@
       transform: translateX(-50%);
       display: flex;
       gap: 6px;
-      background: #ffffffcc;
+      background: #ffffffd4;
       backdrop-filter: blur(8px);
       padding: 6px;
       border-radius: 99px;
@@ -124,7 +138,7 @@
       box-shadow: 0 12px 36px #4a1e3814;
       display: flex;
       flex-direction: column;
-      gap: 16px;
+      gap: 15px;
       overflow: auto;
       max-height: calc(100svh - 104px);
     }
@@ -136,17 +150,22 @@
     .grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 8px;
+      gap: 7px;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 7px;
     }
     .choice {
       border: 1.5px solid #efd5e2;
       background: #fff9fc;
       color: #4a2740;
-      padding: 10px 10px;
-      border-radius: 14px;
-      font: 600 13px/1.25 "Segoe UI", system-ui, sans-serif;
+      padding: 9px 10px;
+      border-radius: 13px;
+      font: 600 13px/1.2 "Segoe UI", system-ui, sans-serif;
       cursor: pointer;
-      text-align: left;
+      text-align: center;
       transition: transform .12s, border-color .15s, background .15s;
     }
     .choice:hover { transform: translateY(-1px); border-color: #c96492; }
@@ -161,16 +180,20 @@
       gap: 8px;
     }
     .swatch {
-      width: 34px;
-      height: 34px;
+      width: 32px;
+      height: 32px;
       border-radius: 50%;
       border: 2.5px solid #fff;
       box-shadow: 0 0 0 1.5px #d7bcc8;
       cursor: pointer;
       transition: transform .12s;
+      position: relative;
     }
     .swatch:hover { transform: scale(1.08); }
     .swatch.active { box-shadow: 0 0 0 2.5px #9e2d5e; }
+    .swatch.orig {
+      background: conic-gradient(#f3a6c8, #ffd59e, #a5d8ff, #c9a7eb, #f3a6c8);
+    }
     .info {
       font-size: 12.5px;
       color: #6f4c63;
@@ -190,21 +213,25 @@
     {
       "imports": {
         "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
-        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/",
+        "@pixiv/three-vrm": "https://cdn.jsdelivr.net/npm/@pixiv/three-vrm@3.3.3/lib/three-vrm.module.min.js"
       }
     }
   </script>
 </head>
 <body>
   <header>
-    <div class="brand">✧ Jasmina <span class="badge">3D-Realismus-Prototyp (CC0 Mesh + Hair Cards)</span></div>
+    <div class="brand">✧ Jasmina <span class="badge">Künstler-3D-Avatare (CC0 VRM)</span></div>
     <a href="./index.html">← Zurück zum aktuellen Spiel</a>
   </header>
 
   <main>
     <section id="viewerWrap">
       <canvas id="viewport"></canvas>
-      <div id="loader">Lade realistisches 3D-Modell &amp; Hair Cards …</div>
+      <div id="loader">
+        <div class="spinner"></div>
+        <span id="loaderText">Lade 3D-Avatar …</span>
+      </div>
       <div id="camBar">
         <button type="button" data-cam="full" class="active">Ganzkörper</button>
         <button type="button" data-cam="portrait">Porträt</button>
@@ -215,8 +242,18 @@
 
     <aside>
       <div>
-        <h2>Hair-Card Frisuren (echte Strähnen)</h2>
-        <div class="grid" id="hairList"></div>
+        <h2>3D-Model &amp; Frisur (CC0 VRoid)</h2>
+        <div class="grid" id="avatarList"></div>
+      </div>
+
+      <div>
+        <h2>Pose</h2>
+        <div class="grid" id="poseList"></div>
+      </div>
+
+      <div>
+        <h2>Gesichtsausdruck</h2>
+        <div class="grid-3" id="exprList"></div>
       </div>
 
       <div>
@@ -225,21 +262,19 @@
       </div>
 
       <div>
-        <h2>Hautton</h2>
-        <div class="swatches" id="skinColors"></div>
+        <h2>Outfit-Farbe</h2>
+        <div class="swatches" id="outfitColors"></div>
       </div>
 
       <div>
-        <h2>Kleidfarbe</h2>
-        <div class="swatches" id="dressColors"></div>
+        <h2>Studio-Hintergrund</h2>
+        <div class="grid" id="bgList"></div>
       </div>
 
       <div class="info">
-        <strong>Was hier neu ist:</strong><br>
-        • Echtes anatomisches 3D-Mesh (MakeHuman CC0) mit Händen, Fingern, Knien &amp; 3D-Augäpfeln + 3D-Wimpern.<br>
-        • Geschichtete 3D <strong>Hair Cards</strong> mit transparenter Strähnen-Alpha, Normal-Map &amp; anisotropem Haarglanz.<br>
-        • Portrait-<strong>PerspectiveCamera</strong> &amp; echte weiche Echtzeit-Schatten.<br><br>
-        Ziehen zum Drehen · Scrollen/Pinch zum Zoomen.
+        <strong>Echte 3D-Künstler-Avatare (VRoid CC0):</strong><br>
+        • Liebevoll modellierte Gesichter, geschichtete 3D-Frisuren mit echter <strong>Haar-Physik</strong> (SpringBones), natürliches Blinzeln &amp; Atmen.<br>
+        • Ziehen zum 360°-Drehen · Scrollen/Pinch zum Zoomen.
       </div>
     </aside>
   </main>
@@ -248,79 +283,126 @@
     import * as THREE from 'three';
     import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
     import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-    import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+    import { VRMLoaderPlugin, VRMUtils } from '@pixiv/three-vrm';
 
     const wrap = document.getElementById('viewerWrap');
     const canvas = document.getElementById('viewport');
     const loaderEl = document.getElementById('loader');
+    const loaderText = document.getElementById('loaderText');
 
-    // Renderer: High-DPI, ACES Filmic, Soft Shadows
+    // Renderer
     const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
     renderer.setPixelRatio(Math.min(2.5, window.devicePixelRatio || 1));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 0.96;
+    renderer.toneMappingExposure = 1.0;
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
     const scene = new THREE.Scene();
-    const pmrem = new THREE.PMREMGenerator(renderer);
-    scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-    scene.environmentIntensity = 0.35;
 
-    // Portrait PerspectiveCamera (34 deg FOV ~ 60mm studio lens)
-    const camera = new THREE.PerspectiveCamera(34, 1, 0.05, 25);
+    // Portrait PerspectiveCamera
+    const camera = new THREE.PerspectiveCamera(30, 1, 0.05, 30);
     const controls = new OrbitControls(camera, canvas);
     controls.enableDamping = true;
     controls.dampingFactor = 0.07;
-    controls.minDistance = 0.34;
-    controls.maxDistance = 3.6;
-    controls.maxPolarAngle = Math.PI * 0.53;
-    controls.minPolarAngle = 0.25;
+    controls.minDistance = 0.38;
+    controls.maxDistance = 4.5;
+    controls.maxPolarAngle = Math.PI * 0.54;
+    controls.minPolarAngle = 0.2;
 
-    // 3-Point Fashion Studio Lighting with Real Soft Shadows
-    const hemi = new THREE.HemisphereLight(0xfffaf6, 0xe8cdd9, 0.78);
+    // Clean, flattering studio lighting for VRM MToon & PBR materials
+    const hemi = new THREE.HemisphereLight(0xfffcf9, 0xf2d9e6, 0.72);
     scene.add(hemi);
 
-    const keyLight = new THREE.DirectionalLight(0xfff8f0, 1.55);
-    keyLight.position.set(1.1, 2.5, 2.3);
+    const keyLight = new THREE.DirectionalLight(0xffffff, 1.55);
+    keyLight.position.set(1.2, 2.8, 2.4);
     keyLight.castShadow = true;
     keyLight.shadow.mapSize.set(2048, 2048);
     keyLight.shadow.camera.near = 0.5;
-    keyLight.shadow.camera.far = 7.5;
+    keyLight.shadow.camera.far = 8;
     keyLight.shadow.camera.left = -1.1;
     keyLight.shadow.camera.right = 1.1;
-    keyLight.shadow.camera.top = 2.0;
+    keyLight.shadow.camera.top = 2.1;
     keyLight.shadow.camera.bottom = -0.2;
-    keyLight.shadow.bias = -0.0004;
-    keyLight.shadow.normalBias = 0.014;
-    keyLight.shadow.radius = 2.8;
+    keyLight.shadow.bias = -0.0005;
+    keyLight.shadow.radius = 3.2;
     scene.add(keyLight);
 
-    const rimLight = new THREE.DirectionalLight(0xffe6f2, 0.85);
-    rimLight.position.set(-1.6, 2.1, -1.8);
+    const rimLight = new THREE.DirectionalLight(0xffedf6, 0.65);
+    rimLight.position.set(-1.5, 2.0, -2.0);
     scene.add(rimLight);
 
-    const fillLight = new THREE.DirectionalLight(0xeef6ff, 0.45);
-    fillLight.position.set(-1.8, 1.2, 1.4);
-    scene.add(fillLight);
-
-    // Subtle Studio Shadow-Catching Floor Disc
+    // Subtle Studio Shadow Floor
     const floor = new THREE.Mesh(
-      new THREE.CircleGeometry(1.4, 64),
-      new THREE.ShadowMaterial({ opacity: 0.16 })
+      new THREE.CircleGeometry(1.3, 64),
+      new THREE.ShadowMaterial({ opacity: 0.17 })
     );
     floor.rotation.x = -Math.PI / 2;
     floor.receiveShadow = true;
     scene.add(floor);
 
-    // Camera Presets with smooth lerp (full frames head to shoes + shadow cleanly above camBar!)
+    // Official CC0 Artist-Made VRoid Models
+    const CDN_BASE = 'https://cdn.jsdelivr.net/gh/madjin/vrm-samples@master/vroid/beta/';
+    const AVATARS = [
+      { id: 'Victoria_Rubin.vrm', label: 'Victoria' },
+      { id: 'Vita.vrm', label: 'Vita' },
+      { id: 'Vivi.vrm', label: 'Vivi' },
+      { id: 'Sakurada_Fumiriya.vrm', label: 'Fumiriya' },
+      { id: 'Sendagaya_Shino.vrm', label: 'Shino' },
+      { id: 'HairSample_Female.vrm', label: 'Mina' }
+    ];
+
+    const POSES = [
+      { id: 'relaxed', label: 'Natürlich' },
+      { id: 'hip', label: 'Model-Pose' },
+      { id: 'wave', label: 'Winken' },
+      { id: 'runway', label: 'Laufsteg' }
+    ];
+
+    const EXPRESSIONS = [
+      { id: 'happy', label: 'Lächeln' },
+      { id: 'relaxed', label: 'Sanft' },
+      { id: 'neutral', label: 'Neutral' },
+      { id: 'surprised', label: 'Staunen' },
+      { id: 'wink', label: 'Zwinkern' },
+      { id: 'angry', label: 'Cool' }
+    ];
+
+    const HAIR_COLORS = [
+      { name: 'Original', hex: null },
+      { name: 'Kastanie', hex: '#7a4533' },
+      { name: 'Honigblond', hex: '#f0c987' },
+      { name: 'Rosé', hex: '#f49ec0' },
+      { name: 'Lavendel', hex: '#b69be8' },
+      { name: 'Kupferrot', hex: '#c85a3a' },
+      { name: 'Tiefschwarz', hex: '#342c38' }
+    ];
+
+    const OUTFIT_COLORS = [
+      { name: 'Original', hex: null },
+      { name: 'Himbeere', hex: '#d95382' },
+      { name: 'Königsblau', hex: '#4b6ec4' },
+      { name: 'Smaragd', hex: '#3d9980' },
+      { name: 'Lavendel', hex: '#9c7cd6' },
+      { name: 'Creme', hex: '#f2e4d5' },
+      { name: 'Anthrazit', hex: '#3e3847' }
+    ];
+
+    const BACKGROUNDS = [
+      { label: 'Pastell-Rosa', css: 'radial-gradient(circle at 50% 34%, #fffdf9 0%, #f6e1eb 58%, #e4c1d5 100%)' },
+      { label: 'Abendgold', css: 'radial-gradient(circle at 50% 30%, #fff6df 0%, #f8cfa8 58%, #d696a5 100%)' },
+      { label: 'Himmelblau', css: 'radial-gradient(circle at 50% 32%, #f4fdff 0%, #cde9f8 58%, #9cc0e6 100%)' },
+      { label: 'Sternennacht', css: 'radial-gradient(circle at 50% 30%, #4b3b7c 0%, #2b224f 62%, #181330 100%)' }
+    ];
+
     const CAM_PRESETS = {
-      full:     { pos: new THREE.Vector3(0.0, 0.88, 3.55), target: new THREE.Vector3(0.0, 0.78, 0.0) },
-      portrait: { pos: new THREE.Vector3(0.04, 1.50, 0.62), target: new THREE.Vector3(0.0, 1.47, 0.04) },
-      side:     { pos: new THREE.Vector3(1.25, 1.32, 0.35), target: new THREE.Vector3(0.0, 1.24, 0.02) },
-      back:     { pos: new THREE.Vector3(0.0, 1.36, -1.42), target: new THREE.Vector3(0.0, 1.26, 0.02) }
+      full:     { pos: new THREE.Vector3(0.0, 0.92, 3.25), target: new THREE.Vector3(0.0, 0.80, 0.0) },
+      portrait: { pos: new THREE.Vector3(0.03, 1.44, 0.72), target: new THREE.Vector3(0.0, 1.38, 0.0) },
+      side:     { pos: new THREE.Vector3(1.55, 1.25, 0.45), target: new THREE.Vector3(0.0, 1.15, 0.0) },
+      back:     { pos: new THREE.Vector3(0.0, 1.18, -1.75), target: new THREE.Vector3(0.0, 1.12, 0.0) }
     };
+
     let camAnim = null;
     function setCamera(name, instant = false) {
       const p = CAM_PRESETS[name];
@@ -345,271 +427,156 @@
     document.querySelectorAll('#camBar button').forEach(b => b.addEventListener('click', () => setCamera(b.dataset.cam)));
     controls.addEventListener('start', () => { camAnim = null; });
 
-    // State & Material References
-    const HAIR_STYLES = [
-      { id: 'hair_waves', label: 'Lange Seidenwellen' },
-      { id: 'hair_bob', label: 'Stufen-Bob & Curtain Bangs' },
-      { id: 'hair_ponytail', label: 'Hoher Pferdeschwanz' },
-      { id: 'hair_braid', label: 'Geflochtener Zopf' }
-    ];
-    const HAIR_COLORS = [
-      { name: 'Kastanie', hex: '#5b3326' },
-      { name: 'Espresso', hex: '#281b18' },
-      { name: 'Honigblond', hex: '#c89b5c' },
-      { name: 'Kupferrot', hex: '#9c4327' },
-      { name: 'Aschblond', hex: '#bca88e' },
-      { name: 'Tiefschwarz', hex: '#191518' }
-    ];
-    const SKIN_COLORS = [
-      { name: 'Porzellan', hex: '#f8e0d2' },
-      { name: 'Hell-Warm', hex: '#f0cbb4' },
-      { name: 'Honig', hex: '#dfa886' },
-      { name: 'Olive', hex: '#c78c68' },
-      { name: 'Karamell', hex: '#9e6647' },
-      { name: 'Tiefbraun', hex: '#633c2a' }
-    ];
-    const DRESS_COLORS = [
-      { name: 'Himbeere', hex: '#b63b67' },
-      { name: 'Mitternachtsblau', hex: '#283d6b' },
-      { name: 'Smaragd', hex: '#236e5c' },
-      { name: 'Champagner', hex: '#dfbfa5' },
-      { name: 'Flieder', hex: '#7f5ba6' }
-    ];
+    // State
+    let currentVrm = null;
+    let currentAvatarId = AVATARS[0].id;
+    let currentPose = 'relaxed';
+    let currentExpr = 'happy';
+    let currentHairHex = null;
+    let currentOutfitHex = null;
+    const vrmCache = new Map();
+    const matGroups = { hair: [], outfit: [] };
 
-    let currentHairId = 'hair_waves';
-    let currentHairHex = HAIR_COLORS[0].hex;
-    let currentSkinHex = SKIN_COLORS[1].hex;
-    let currentDressHex = DRESS_COLORS[0].hex;
-
-    const matRefs = { skin: [], dress: [], hairCards: [], scalp: [] };
-    const hairCache = new Map();
-    let activeHairGroup = null;
     const gltfLoader = new GLTFLoader();
-    const texLoader = new THREE.TextureLoader();
-    const maxAniso = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+    gltfLoader.register((parser) => new VRMLoaderPlugin(parser));
 
-    function loadTex(url, srgb = false, repeat = 1) {
-      const t = texLoader.load(url);
-      t.flipY = false; // Exact match for Blender glTF UV convention!
-      t.anisotropy = maxAniso;
-      if (srgb) t.colorSpace = THREE.SRGBColorSpace;
-      if (repeat !== 1) {
-        t.wrapS = t.wrapT = THREE.RepeatWrapping;
-        t.repeat.set(repeat, repeat);
+    function collectMaterials(vrm) {
+      matGroups.hair = [];
+      matGroups.outfit = [];
+      const seen = new Set();
+      vrm.scene.traverse(obj => {
+        if (!obj.isMesh) return;
+        obj.castShadow = true;
+        obj.receiveShadow = true;
+        obj.frustumCulled = false;
+        const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+        mats.forEach(mat => {
+          if (!mat || seen.has(mat)) return;
+          seen.add(mat);
+          const nm = ((mat.name || '') + ' ' + (obj.name || '')).toLowerCase();
+          const origColor = mat.color ? mat.color.clone() : new THREE.Color(1, 1, 1);
+          const origShade = mat.shadeColorFactor ? mat.shadeColorFactor.clone() : null;
+          const entry = { mat, origColor, origShade };
+          if (nm.includes('hair')) {
+            matGroups.hair.push(entry);
+          } else if (/(cloth|top|bottom|dress|skirt|shirt|jacket|coat|onepiece|ribbon|tie|hoodie|sweater|shoe|sock|uniform|vest|acc)/.test(nm)) {
+            matGroups.outfit.push(entry);
+          }
+        });
+      });
+    }
+
+    function applyTint(list, hex) {
+      list.forEach(({ mat, origColor, origShade }) => {
+        if (!hex) {
+          if (mat.color) mat.color.copy(origColor);
+          if (mat.shadeColorFactor && origShade) mat.shadeColorFactor.copy(origShade);
+        } else {
+          const c = new THREE.Color(hex);
+          if (mat.color) mat.color.copy(c);
+          if (mat.shadeColorFactor) mat.shadeColorFactor.copy(c).multiplyScalar(0.72);
+        }
+        mat.needsUpdate = true;
+      });
+    }
+
+    async function loadAvatar(id) {
+      currentAvatarId = id;
+      document.querySelectorAll('#avatarList .choice').forEach(b => b.classList.toggle('active', b.dataset.id === id));
+      loaderText.textContent = 'Lade ' + (AVATARS.find(a => a.id === id)?.label || 'Avatar') + ' …';
+      loaderEl.classList.remove('done');
+
+      if (currentVrm) {
+        currentVrm.scene.visible = false;
       }
-      return t;
-    }
 
-    const TEX = {
-      skinAlbedo: loadTex('./prototype/textures/skin_albedo.png?v=3', true),
-      skinNormal: loadTex('./prototype/textures/skin_normal.png?v=3', false),
-      skinRough:  loadTex('./prototype/textures/skin_rough.png?v=3', false),
-      eyeIris:    loadTex('./prototype/textures/brown_eye.png?v=3', true),
-      lashAlpha:  loadTex('./prototype/textures/eyelash_alpha.png?v=3', true),
-      hairAlbedo: loadTex('./prototype/textures/hair_card_albedo.png?v=3', true),
-      hairNormal: loadTex('./prototype/textures/hair_card_normal.png?v=3', false),
-      fabricNorm: loadTex('./prototype/textures/fabric_normal.png?v=3', false, 4)
-    };
+      try {
+        let vrm = vrmCache.get(id);
+        if (!vrm) {
+          const gltf = await gltfLoader.loadAsync(CDN_BASE + id);
+          vrm = gltf.userData.vrm;
+          VRMUtils.removeUnnecessaryVertices(gltf.scene);
+          VRMUtils.combineSkeletons(gltf.scene);
+          VRMUtils.rotateVRM0(vrm); // Ensures VRM 0.x models face +Z directly toward the camera!
 
-    function upgradeMaterial(mesh) {
-      const old = mesh.material;
-      if (!old) return;
-      const n = old.name || '';
-      if (mesh.geometry && !mesh.geometry.attributes.normal) mesh.geometry.computeVertexNormals();
+          // Ground avatar feet precisely at Y = 0
+          vrm.scene.updateMatrixWorld(true);
+          const box = new THREE.Box3().setFromObject(vrm.scene);
+          vrm.scene.position.y -= box.min.y;
 
-      if (n.includes('SkinMat')) {
-        const base = new THREE.Color(currentSkinHex);
-        const m = new THREE.MeshPhysicalMaterial({
-          color: base,
-          map: TEX.skinAlbedo,
-          normalMap: TEX.skinNormal,
-          normalScale: new THREE.Vector2(0.32, 0.32),
-          roughnessMap: TEX.skinRough,
-          roughness: 1.0,
-          metalness: 0.0,
-          envMapIntensity: 0.32,
-          sheen: 0.22,
-          sheenRoughness: 0.72,
-          sheenColor: base.clone().lerp(new THREE.Color('#e87866'), 0.35)
-        });
-        mesh.material = m;
-        matRefs.skin.push(m);
-        mesh.castShadow = true;
-        mesh.receiveShadow = true;
-      } else if (n.includes('EyeIrisMat')) {
-        mesh.material = new THREE.MeshStandardMaterial({
-          color: 0xffffff,
-          map: TEX.eyeIris,
-          roughness: 0.25,
-          metalness: 0.0,
-          envMapIntensity: 0.4
-        });
-      } else if (n.includes('EyeCorneaMat')) {
-        mesh.material = new THREE.MeshPhysicalMaterial({
-          color: 0xffffff,
-          transparent: true,
-          opacity: 0.14,
-          roughness: 0.02,
-          metalness: 0.0,
-          clearcoat: 1.0,
-          clearcoatRoughness: 0.02,
-          envMapIntensity: 1.6,
-          depthWrite: false
-        });
-      } else if (n.includes('LashMat')) {
-        mesh.material = new THREE.MeshStandardMaterial({
-          color: new THREE.Color('#1a1010'),
-          map: TEX.lashAlpha,
-          alphaTest: 0.26,
-          roughness: 0.58,
-          side: THREE.DoubleSide
-        });
-      } else if (n.includes('DressMat')) {
-        const base = new THREE.Color(currentDressHex);
-        const m = new THREE.MeshPhysicalMaterial({
-          color: base,
-          normalMap: TEX.fabricNorm,
-          normalScale: new THREE.Vector2(0.55, 0.55),
-          roughness: 0.78,
-          metalness: 0.01,
-          envMapIntensity: 0.28,
-          sheen: 0.36,
-          sheenRoughness: 0.68,
-          sheenColor: base.clone().lerp(new THREE.Color('#ffffff'), 0.32),
-          side: THREE.DoubleSide
-        });
-        mesh.material = m;
-        matRefs.dress.push(m);
-        mesh.castShadow = true;
-        mesh.receiveShadow = true;
-      } else if (n.includes('BeltMat')) {
-        mesh.material = new THREE.MeshPhysicalMaterial({
-          color: new THREE.Color('#f4e7e2'),
-          normalMap: TEX.fabricNorm,
-          normalScale: new THREE.Vector2(0.28, 0.28),
-          roughness: 0.42,
-          metalness: 0.05,
-          sheen: 0.4
-        });
-        mesh.castShadow = true;
-        mesh.receiveShadow = true;
-      } else if (n.includes('ShoeMat')) {
-        mesh.material = new THREE.MeshPhysicalMaterial({
-          color: new THREE.Color('#4a1f34'),
-          roughness: 0.32,
-          metalness: 0.06,
-          clearcoat: 0.35,
-          clearcoatRoughness: 0.25
-        });
-        mesh.castShadow = true;
-        mesh.receiveShadow = true;
-      } else if (n.includes('HairCardMat')) {
-        const baseCol = new THREE.Color(currentHairHex);
-        const m = new THREE.MeshPhysicalMaterial({
-          color: baseCol,
-          map: TEX.hairAlbedo,
-          normalMap: TEX.hairNormal,
-          normalScale: new THREE.Vector2(0.85, 0.85),
-          roughness: 0.56,
-          metalness: 0.02,
-          alphaTest: 0.32,
-          side: THREE.DoubleSide,
-          envMapIntensity: 0.42,
-          anisotropy: 0.55,
-          anisotropyRotation: Math.PI / 2,
-          sheen: 0.34,
-          sheenRoughness: 0.45,
-          sheenColor: baseCol.clone().lerp(new THREE.Color('#ffe8cf'), 0.38),
-          clearcoat: 0.10,
-          clearcoatRoughness: 0.42
-        });
-        mesh.material = m;
-        matRefs.hairCards.push(m);
-        mesh.castShadow = true;
-        mesh.receiveShadow = true;
-      } else if (n.includes('ScalpMat')) {
-        const m = new THREE.MeshStandardMaterial({
-          color: new THREE.Color(currentHairHex).multiplyScalar(0.55),
-          normalMap: TEX.hairNormal,
-          roughness: 0.82,
-          side: THREE.DoubleSide
-        });
-        mesh.material = m;
-        matRefs.scalp.push(m);
-        mesh.receiveShadow = true;
-      } else if (n.includes('HairTieMat')) {
-        mesh.material = new THREE.MeshPhysicalMaterial({
-          color: new THREE.Color('#c85a82'),
-          roughness: 0.38,
-          metalness: 0.08,
-          sheen: 0.5
-        });
-        mesh.castShadow = true;
-      } else {
-        mesh.castShadow = true;
-        mesh.receiveShadow = true;
+          scene.add(vrm.scene);
+          vrmCache.set(id, vrm);
+        } else {
+          vrm.scene.visible = true;
+        }
+        currentVrm = vrm;
+        collectMaterials(vrm);
+        applyTint(matGroups.hair, currentHairHex);
+        applyTint(matGroups.outfit, currentOutfitHex);
+
+        // Adapt portrait camera height to the loaded avatar's exact head position!
+        const headNode = vrm.humanoid?.getNormalizedBoneNode('head');
+        if (headNode) {
+          vrm.scene.updateMatrixWorld(true);
+          const headPos = new THREE.Vector3();
+          headNode.getWorldPosition(headPos);
+          CAM_PRESETS.portrait.target.set(0, headPos.y + 0.04, 0);
+          CAM_PRESETS.portrait.pos.set(0.03, headPos.y + 0.08, 0.72);
+          CAM_PRESETS.full.target.set(0, headPos.y * 0.56, 0);
+          CAM_PRESETS.full.pos.set(0, headPos.y * 0.64, headPos.y * 2.25);
+        }
+        loaderEl.classList.add('done');
+      } catch (err) {
+        console.error('VRM Ladefehler:', err);
+        loaderText.textContent = 'Konnte Avatar nicht laden: ' + err.message;
       }
-    }
-
-    function applyHairColor(hex) {
-      currentHairHex = hex;
-      const base = new THREE.Color(hex);
-      const sheen = base.clone().lerp(new THREE.Color('#ffe8cf'), 0.38);
-      const root = base.clone().multiplyScalar(0.55);
-      matRefs.hairCards.forEach(m => { m.color.copy(base); m.sheenColor.copy(sheen); });
-      matRefs.scalp.forEach(m => m.color.copy(root));
-    }
-
-    function applySkinColor(hex) {
-      currentSkinHex = hex;
-      const base = new THREE.Color(hex);
-      const sub = base.clone().lerp(new THREE.Color('#e87866'), 0.35);
-      matRefs.skin.forEach(m => { m.color.copy(base); m.sheenColor.copy(sub); });
-    }
-
-    function applyDressColor(hex) {
-      currentDressHex = hex;
-      const base = new THREE.Color(hex);
-      const sheen = base.clone().lerp(new THREE.Color('#ffffff'), 0.32);
-      matRefs.dress.forEach(m => { m.color.copy(base); m.sheenColor.copy(sheen); });
-    }
-
-    async function loadHair(id) {
-      currentHairId = id;
-      document.querySelectorAll('#hairList .choice').forEach(b => b.classList.toggle('active', b.dataset.id === id));
-      if (activeHairGroup) activeHairGroup.visible = false;
-      if (hairCache.has(id)) {
-        activeHairGroup = hairCache.get(id);
-        activeHairGroup.visible = true;
-        return;
-      }
-      const gltf = await gltfLoader.loadAsync(`./prototype/models/${id}.glb?v=4`);
-      gltf.scene.traverse(o => { if (o.isMesh) upgradeMaterial(o); });
-      scene.add(gltf.scene);
-      hairCache.set(id, gltf.scene);
-      activeHairGroup = gltf.scene;
-      applyHairColor(currentHairHex);
     }
 
     // Build UI Controls
-    const hairList = document.getElementById('hairList');
-    HAIR_STYLES.forEach(h => {
+    const avatarList = document.getElementById('avatarList');
+    AVATARS.forEach(a => {
       const b = document.createElement('button');
       b.type = 'button';
-      b.className = 'choice' + (h.id === currentHairId ? ' active' : '');
-      b.dataset.id = h.id;
-      b.textContent = h.label;
-      b.onclick = () => loadHair(h.id);
-      hairList.append(b);
+      b.className = 'choice' + (a.id === currentAvatarId ? ' active' : '');
+      b.dataset.id = a.id;
+      b.textContent = a.label;
+      b.onclick = () => loadAvatar(a.id);
+      avatarList.append(b);
     });
 
-    function buildSwatches(containerId, list, activeHex, onPick) {
+    const poseList = document.getElementById('poseList');
+    POSES.forEach(p => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'choice' + (p.id === currentPose ? ' active' : '');
+      b.textContent = p.label;
+      b.onclick = () => {
+        currentPose = p.id;
+        poseList.querySelectorAll('.choice').forEach(x => x.classList.toggle('active', x === b));
+      };
+      poseList.append(b);
+    });
+
+    const exprList = document.getElementById('exprList');
+    EXPRESSIONS.forEach(ex => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'choice' + (ex.id === currentExpr ? ' active' : '');
+      b.textContent = ex.label;
+      b.onclick = () => {
+        currentExpr = ex.id;
+        exprList.querySelectorAll('.choice').forEach(x => x.classList.toggle('active', x === b));
+      };
+      exprList.append(b);
+    });
+
+    function buildSwatches(containerId, list, onPick) {
       const root = document.getElementById(containerId);
-      list.forEach(item => {
+      list.forEach((item, idx) => {
         const b = document.createElement('button');
         b.type = 'button';
-        b.className = 'swatch' + (item.hex === activeHex ? ' active' : '');
-        b.style.background = item.hex;
+        b.className = 'swatch' + (idx === 0 ? ' active orig' : '');
+        if (item.hex) b.style.background = item.hex;
         b.title = item.name;
         b.setAttribute('aria-label', item.name);
         b.onclick = () => {
@@ -619,11 +586,23 @@
         root.append(b);
       });
     }
-    buildSwatches('hairColors', HAIR_COLORS, currentHairHex, applyHairColor);
-    buildSwatches('skinColors', SKIN_COLORS, currentSkinHex, applySkinColor);
-    buildSwatches('dressColors', DRESS_COLORS, currentDressHex, applyDressColor);
+    buildSwatches('hairColors', HAIR_COLORS, hex => { currentHairHex = hex; applyTint(matGroups.hair, hex); });
+    buildSwatches('outfitColors', OUTFIT_COLORS, hex => { currentOutfitHex = hex; applyTint(matGroups.outfit, hex); });
 
-    // Resize handling
+    const bgList = document.getElementById('bgList');
+    BACKGROUNDS.forEach((bg, idx) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'choice' + (idx === 0 ? ' active' : '');
+      b.textContent = bg.label;
+      b.onclick = () => {
+        wrap.style.background = bg.css;
+        bgList.querySelectorAll('.choice').forEach(x => x.classList.toggle('active', x === b));
+      };
+      bgList.append(b);
+    });
+
+    // Resize
     function onResize() {
       const w = wrap.clientWidth || 640;
       const h = wrap.clientHeight || 580;
@@ -634,24 +613,106 @@
     new ResizeObserver(onResize).observe(wrap);
     onResize();
 
-    // Load Base Character + Default Hair Style
-    try {
-      const charGltf = await gltfLoader.loadAsync('./prototype/models/character.glb?v=4');
-      charGltf.scene.traverse(o => { if (o.isMesh) upgradeMaterial(o); });
-      scene.add(charGltf.scene);
-      await loadHair(currentHairId);
-      loaderEl.classList.add('done');
-    } catch (err) {
-      console.error('Fehler beim Laden des 3D-Prototyps:', err);
-      loaderEl.textContent = 'Fehler beim Laden: ' + err.message;
+    // Procedural Natural Fashion Poses, Breathing & Blinking
+    function setBone(vrm, name, rx = 0, ry = 0, rz = 0) {
+      const node = vrm.humanoid?.getNormalizedBoneNode(name);
+      if (node) node.rotation.set(rx, ry, rz);
     }
 
-    // Animation loop
-    let lastTime = performance.now();
-    function tick(now) {
+    function updatePoseAndExpressions(vrm, t) {
+      const breath = Math.sin(t * 2.1);
+      const sway = Math.sin(t * 1.1);
+
+      // Reset spine/hips/legs/arms cleanly every frame
+      setBone(vrm, 'hips', 0, 0, 0);
+      setBone(vrm, 'spine', 0.02 + breath * 0.015, sway * 0.02, 0);
+      setBone(vrm, 'chest', breath * 0.012, 0, 0);
+      setBone(vrm, 'head', Math.sin(t * 0.8) * 0.025, Math.sin(t * 0.55) * 0.04, Math.sin(t * 0.7) * 0.02);
+      setBone(vrm, 'leftUpperLeg', 0, 0, 0);
+      setBone(vrm, 'rightUpperLeg', 0, 0, 0);
+      setBone(vrm, 'leftLowerLeg', 0, 0, 0);
+      setBone(vrm, 'rightLowerLeg', 0, 0, 0);
+
+      // In VRM normalized humanoid space (rotated to face +Z):
+      // leftUpperArm rotation.z = -1.22 lowers left arm naturally along the body; rightUpperArm rotation.z = +1.22 lowers right arm!
+      if (currentPose === 'relaxed') {
+        setBone(vrm, 'leftUpperArm', 0.05, 0.05, -1.22 + breath * 0.015);
+        setBone(vrm, 'rightUpperArm', 0.05, -0.05, 1.22 - breath * 0.015);
+        setBone(vrm, 'leftLowerArm', 0.0, 0.16, -0.08);
+        setBone(vrm, 'rightLowerArm', 0.0, -0.16, 0.08);
+        setBone(vrm, 'leftHand', 0, 0, -0.08);
+        setBone(vrm, 'rightHand', 0, 0, 0.08);
+        setBone(vrm, 'leftUpperLeg', 0.02, 0.04, -0.03);
+        setBone(vrm, 'rightUpperLeg', -0.02, -0.04, 0.03);
+      } else if (currentPose === 'hip') {
+        // Glamorous model pose: right hand resting on hip, weight shifted softly
+        setBone(vrm, 'hips', 0, -0.14, 0.04);
+        setBone(vrm, 'spine', 0.03 + breath * 0.015, 0.10, -0.04);
+        setBone(vrm, 'head', 0.03, 0.10, -0.05);
+        setBone(vrm, 'leftUpperArm', 0.06, 0.08, -1.20 + breath * 0.015);
+        setBone(vrm, 'leftLowerArm', 0, 0.18, -0.08);
+        setBone(vrm, 'rightUpperArm', 0.18, -0.15, 0.72);
+        setBone(vrm, 'rightLowerArm', 0.25, -1.35, 0.55);
+        setBone(vrm, 'leftUpperLeg', 0.05, 0.08, -0.06);
+        setBone(vrm, 'rightUpperLeg', -0.06, -0.04, 0.02);
+        setBone(vrm, 'leftLowerLeg', -0.10, 0, 0);
+      } else if (currentPose === 'wave') {
+        // Friendly wave with right hand!
+        setBone(vrm, 'spine', 0.02 + breath * 0.015, -0.06, 0.03);
+        setBone(vrm, 'head', 0.02, 0.05, -0.06);
+        setBone(vrm, 'leftUpperArm', 0.06, 0.05, -1.22);
+        setBone(vrm, 'leftLowerArm', 0, 0.18, -0.08);
+        setBone(vrm, 'rightUpperArm', -0.25, -0.15, -0.45);
+        setBone(vrm, 'rightLowerArm', 0.1, -0.15, -1.35 + Math.sin(t * 5.2) * 0.22);
+        setBone(vrm, 'rightHand', 0, 0, Math.sin(t * 5.2) * 0.15);
+      } else if (currentPose === 'runway') {
+        // Graceful live runway catwalk cycle!
+        const w = t * 4.2;
+        const s = Math.sin(w), c = Math.cos(w);
+        setBone(vrm, 'hips', 0, s * 0.10, c * 0.04);
+        setBone(vrm, 'spine', 0.03, -s * 0.08, -c * 0.03);
+        setBone(vrm, 'leftUpperLeg', s * 0.34, 0, -0.03);
+        setBone(vrm, 'rightUpperLeg', -s * 0.34, 0, 0.03);
+        setBone(vrm, 'leftLowerLeg', -Math.max(0, -c) * 0.55, 0, 0);
+        setBone(vrm, 'rightLowerLeg', -Math.max(0, c) * 0.55, 0, 0);
+        setBone(vrm, 'leftUpperArm', -s * 0.26, 0, -1.24);
+        setBone(vrm, 'rightUpperArm', s * 0.26, 0, 1.24);
+        setBone(vrm, 'leftLowerArm', 0, 0.22, -0.05);
+        setBone(vrm, 'rightLowerArm', 0, -0.22, 0.05);
+      }
+
+      // Expressions + Natural Blinking
+      const em = vrm.expressionManager;
+      if (em) {
+        for (const name of ['happy', 'relaxed', 'surprised', 'angry', 'blink', 'blinkLeft', 'blinkRight']) {
+          em.setValue(name, 0);
+        }
+        if (currentExpr === 'happy') em.setValue('happy', 0.65);
+        else if (currentExpr === 'relaxed') em.setValue('relaxed', 0.75);
+        else if (currentExpr === 'surprised') em.setValue('surprised', 0.70);
+        else if (currentExpr === 'angry') em.setValue('angry', 0.45);
+        else if (currentExpr === 'wink') {
+          em.setValue('happy', 0.45);
+          em.setValue('blinkRight', 1.0);
+        }
+
+        // Natural blinking every ~3.4s (skip right eye if winking)
+        const cycle = t % 3.4;
+        if (cycle < 0.16 && currentExpr !== 'wink') {
+          em.setValue('blink', Math.sin((cycle / 0.16) * Math.PI));
+        }
+      }
+    }
+
+    // Start loading first avatar
+    loadAvatar(currentAvatarId);
+
+    const clock = new THREE.Clock();
+    function tick() {
       requestAnimationFrame(tick);
-      const dt = Math.min(0.05, (now - lastTime) / 1000);
-      lastTime = now;
+      const dt = Math.min(0.05, clock.getDelta());
+      const elapsed = clock.elapsedTime;
+
       if (camAnim) {
         camAnim.t = Math.min(1, camAnim.t + dt * 3.0);
         const e = 1 - Math.pow(1 - camAnim.t, 3);
@@ -659,10 +720,16 @@
         controls.target.lerpVectors(camAnim.startTarget, camAnim.endTarget, e);
         if (camAnim.t >= 1) camAnim = null;
       }
+
+      if (currentVrm) {
+        updatePoseAndExpressions(currentVrm, elapsed);
+        currentVrm.update(dt);
+      }
+
       controls.update();
       renderer.render(scene, camera);
     }
-    requestAnimationFrame(tick);
+    tick();
   </script>
 </body>
 </html>
