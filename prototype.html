@@ -259,14 +259,14 @@
     renderer.setPixelRatio(Math.min(2.5, window.devicePixelRatio || 1));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.02;
+    renderer.toneMappingExposure = 0.96;
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
     const scene = new THREE.Scene();
     const pmrem = new THREE.PMREMGenerator(renderer);
     scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-    scene.environmentIntensity = 0.55;
+    scene.environmentIntensity = 0.35;
 
     // Portrait PerspectiveCamera (34 deg FOV ~ 60mm studio lens)
     const camera = new THREE.PerspectiveCamera(34, 1, 0.05, 25);
@@ -279,11 +279,11 @@
     controls.minPolarAngle = 0.25;
 
     // 3-Point Fashion Studio Lighting with Real Soft Shadows
-    const hemi = new THREE.HemisphereLight(0xfffaf6, 0xe8cdd9, 0.65);
+    const hemi = new THREE.HemisphereLight(0xfffaf6, 0xe8cdd9, 0.78);
     scene.add(hemi);
 
-    const keyLight = new THREE.DirectionalLight(0xfff8f0, 1.85);
-    keyLight.position.set(1.3, 2.5, 2.2);
+    const keyLight = new THREE.DirectionalLight(0xfff8f0, 1.55);
+    keyLight.position.set(1.1, 2.5, 2.3);
     keyLight.castShadow = true;
     keyLight.shadow.mapSize.set(2048, 2048);
     keyLight.shadow.camera.near = 0.5;
@@ -293,33 +293,33 @@
     keyLight.shadow.camera.top = 2.0;
     keyLight.shadow.camera.bottom = -0.2;
     keyLight.shadow.bias = -0.0004;
-    keyLight.shadow.normalBias = 0.012;
-    keyLight.shadow.radius = 2.6;
+    keyLight.shadow.normalBias = 0.014;
+    keyLight.shadow.radius = 2.8;
     scene.add(keyLight);
 
-    const rimLight = new THREE.DirectionalLight(0xffe6f2, 1.15);
+    const rimLight = new THREE.DirectionalLight(0xffe6f2, 0.85);
     rimLight.position.set(-1.6, 2.1, -1.8);
     scene.add(rimLight);
 
-    const fillLight = new THREE.DirectionalLight(0xeef6ff, 0.55);
+    const fillLight = new THREE.DirectionalLight(0xeef6ff, 0.45);
     fillLight.position.set(-1.8, 1.2, 1.4);
     scene.add(fillLight);
 
     // Subtle Studio Shadow-Catching Floor Disc
     const floor = new THREE.Mesh(
       new THREE.CircleGeometry(1.4, 64),
-      new THREE.ShadowMaterial({ opacity: 0.19 })
+      new THREE.ShadowMaterial({ opacity: 0.16 })
     );
     floor.rotation.x = -Math.PI / 2;
     floor.receiveShadow = true;
     scene.add(floor);
 
-    // Camera Presets with smooth lerp
+    // Camera Presets with smooth lerp (full frames head to shoes + shadow!)
     const CAM_PRESETS = {
-      full:     { pos: new THREE.Vector3(0.0, 1.05, 2.55), target: new THREE.Vector3(0.0, 0.88, 0.0) },
-      portrait: { pos: new THREE.Vector3(0.06, 1.50, 0.62), target: new THREE.Vector3(0.0, 1.46, 0.05) },
-      side:     { pos: new THREE.Vector3(1.15, 1.38, 0.35), target: new THREE.Vector3(0.0, 1.32, 0.02) },
-      back:     { pos: new THREE.Vector3(0.0, 1.38, -1.35), target: new THREE.Vector3(0.0, 1.28, 0.02) }
+      full:     { pos: new THREE.Vector3(0.0, 0.92, 3.15), target: new THREE.Vector3(0.0, 0.82, 0.0) },
+      portrait: { pos: new THREE.Vector3(0.05, 1.50, 0.64), target: new THREE.Vector3(0.0, 1.47, 0.04) },
+      side:     { pos: new THREE.Vector3(1.25, 1.32, 0.35), target: new THREE.Vector3(0.0, 1.24, 0.02) },
+      back:     { pos: new THREE.Vector3(0.0, 1.36, -1.35), target: new THREE.Vector3(0.0, 1.26, 0.02) }
     };
     let camAnim = null;
     function setCamera(name, instant = false) {
@@ -381,103 +381,147 @@
     let currentSkinHex = SKIN_COLORS[1].hex;
     let currentDressHex = DRESS_COLORS[0].hex;
 
-    const matRefs = { skin: [], brow: [], dress: [], hairCards: [], scalp: [] };
+    const matRefs = { skin: [], dress: [], hairCards: [], scalp: [] };
     const hairCache = new Map();
     let activeHairGroup = null;
     const gltfLoader = new GLTFLoader();
+    const texLoader = new THREE.TextureLoader();
+    const maxAniso = Math.min(8, renderer.capabilities.getMaxAnisotropy());
 
-    function upgradeMaterial(mesh, isHairAsset = false) {
+    function loadTex(url, srgb = false, repeat = 1) {
+      const t = texLoader.load(url);
+      t.flipY = false; // Exact match for Blender glTF UV convention!
+      t.anisotropy = maxAniso;
+      if (srgb) t.colorSpace = THREE.SRGBColorSpace;
+      if (repeat !== 1) {
+        t.wrapS = t.wrapT = THREE.RepeatWrapping;
+        t.repeat.set(repeat, repeat);
+      }
+      return t;
+    }
+
+    const TEX = {
+      skinAlbedo: loadTex('./prototype/textures/skin_albedo.png?v=2', true),
+      skinNormal: loadTex('./prototype/textures/skin_normal.png?v=2', false),
+      skinRough:  loadTex('./prototype/textures/skin_rough.png?v=2', false),
+      eyeIris:    loadTex('./prototype/textures/brown_eye.png?v=2', true),
+      lashAlpha:  loadTex('./prototype/textures/eyelash_alpha.png?v=2', true),
+      hairAlbedo: loadTex('./prototype/textures/hair_card_albedo.png?v=2', true),
+      hairNormal: loadTex('./prototype/textures/hair_card_normal.png?v=2', false),
+      fabricNorm: loadTex('./prototype/textures/fabric_normal.png?v=2', false, 4)
+    };
+
+    function upgradeMaterial(mesh) {
       const old = mesh.material;
       if (!old) return;
       const n = old.name || '';
-      const maxAniso = Math.min(8, renderer.capabilities.getMaxAnisotropy());
-      for (const tex of [old.map, old.normalMap, old.roughnessMap]) {
-        if (tex) tex.anisotropy = maxAniso;
-      }
+      if (mesh.geometry && !mesh.geometry.attributes.normal) mesh.geometry.computeVertexNormals();
 
       if (n.includes('SkinMat')) {
+        const base = new THREE.Color(currentSkinHex);
         const m = new THREE.MeshPhysicalMaterial({
-          color: new THREE.Color(currentSkinHex),
-          map: old.map,
-          normalMap: old.normalMap,
-          normalScale: new THREE.Vector2(0.45, 0.45),
-          roughnessMap: old.roughnessMap,
+          color: base,
+          map: TEX.skinAlbedo,
+          normalMap: TEX.skinNormal,
+          normalScale: new THREE.Vector2(0.32, 0.32),
+          roughnessMap: TEX.skinRough,
           roughness: 1.0,
           metalness: 0.0,
-          sheen: 0.32,
-          sheenRoughness: 0.65,
-          sheenColor: new THREE.Color('#ff8f7a'),
-          clearcoat: 0.04,
-          clearcoatRoughness: 0.5
+          envMapIntensity: 0.32,
+          sheen: 0.22,
+          sheenRoughness: 0.72,
+          sheenColor: base.clone().lerp(new THREE.Color('#e87866'), 0.35)
         });
         mesh.material = m;
         matRefs.skin.push(m);
         mesh.castShadow = true;
         mesh.receiveShadow = true;
-      } else if (n.includes('EyeMat')) {
+      } else if (n.includes('EyeIrisMat')) {
+        mesh.material = new THREE.MeshStandardMaterial({
+          color: 0xffffff,
+          map: TEX.eyeIris,
+          roughness: 0.25,
+          metalness: 0.0,
+          envMapIntensity: 0.4
+        });
+      } else if (n.includes('EyeCorneaMat')) {
         mesh.material = new THREE.MeshPhysicalMaterial({
           color: 0xffffff,
-          map: old.map,
-          roughness: 0.05,
+          transparent: true,
+          opacity: 0.14,
+          roughness: 0.02,
           metalness: 0.0,
           clearcoat: 1.0,
-          clearcoatRoughness: 0.03,
-          envMapIntensity: 1.5
+          clearcoatRoughness: 0.02,
+          envMapIntensity: 1.6,
+          depthWrite: false
         });
       } else if (n.includes('LashMat')) {
         mesh.material = new THREE.MeshStandardMaterial({
-          color: new THREE.Color('#1d1312'),
-          map: old.map,
-          alphaTest: 0.30,
-          roughness: 0.55,
+          color: new THREE.Color('#1a1010'),
+          map: TEX.lashAlpha,
+          alphaTest: 0.26,
+          roughness: 0.58,
           side: THREE.DoubleSide
         });
-      } else if (n.includes('BrowMat')) {
-        const m = new THREE.MeshStandardMaterial({
-          color: new THREE.Color(currentHairHex).multiplyScalar(0.78),
-          map: old.map,
-          normalMap: old.normalMap,
-          alphaTest: 0.28,
-          roughness: 0.68,
-          side: THREE.DoubleSide
-        });
-        mesh.material = m;
-        matRefs.brow.push(m);
       } else if (n.includes('DressMat')) {
+        const base = new THREE.Color(currentDressHex);
         const m = new THREE.MeshPhysicalMaterial({
-          color: new THREE.Color(currentDressHex),
-          normalMap: old.normalMap,
-          normalScale: new THREE.Vector2(0.75, 0.75),
-          roughness: 0.72,
-          metalness: 0.02,
-          sheen: 0.55,
-          sheenRoughness: 0.62,
-          sheenColor: new THREE.Color(currentDressHex).lerp(new THREE.Color('#ffffff'), 0.45),
+          color: base,
+          normalMap: TEX.fabricNorm,
+          normalScale: new THREE.Vector2(0.55, 0.55),
+          roughness: 0.78,
+          metalness: 0.01,
+          envMapIntensity: 0.28,
+          sheen: 0.36,
+          sheenRoughness: 0.68,
+          sheenColor: base.clone().lerp(new THREE.Color('#ffffff'), 0.32),
           side: THREE.DoubleSide
         });
         mesh.material = m;
         matRefs.dress.push(m);
         mesh.castShadow = true;
         mesh.receiveShadow = true;
+      } else if (n.includes('BeltMat')) {
+        mesh.material = new THREE.MeshPhysicalMaterial({
+          color: new THREE.Color('#f4e7e2'),
+          normalMap: TEX.fabricNorm,
+          normalScale: new THREE.Vector2(0.28, 0.28),
+          roughness: 0.42,
+          metalness: 0.05,
+          sheen: 0.4
+        });
+        mesh.castShadow = true;
+        mesh.receiveShadow = true;
+      } else if (n.includes('ShoeMat')) {
+        mesh.material = new THREE.MeshPhysicalMaterial({
+          color: new THREE.Color('#4a1f34'),
+          roughness: 0.32,
+          metalness: 0.06,
+          clearcoat: 0.35,
+          clearcoatRoughness: 0.25
+        });
+        mesh.castShadow = true;
+        mesh.receiveShadow = true;
       } else if (n.includes('HairCardMat')) {
         const baseCol = new THREE.Color(currentHairHex);
         const m = new THREE.MeshPhysicalMaterial({
           color: baseCol,
-          map: old.map,
-          normalMap: old.normalMap,
-          normalScale: new THREE.Vector2(1.15, 1.15),
-          roughnessMap: old.roughnessMap,
-          roughness: 0.92,
-          metalness: 0.04,
-          alphaTest: 0.30,
+          map: TEX.hairAlbedo,
+          normalMap: TEX.hairNormal,
+          normalScale: new THREE.Vector2(0.85, 0.85),
+          roughness: 0.56,
+          metalness: 0.02,
+          alphaTest: 0.32,
           side: THREE.DoubleSide,
-          anisotropy: 0.78,
+          envMapIntensity: 0.42,
+          anisotropy: 0.55,
           anisotropyRotation: Math.PI / 2,
-          sheen: 0.65,
-          sheenRoughness: 0.38,
-          sheenColor: baseCol.clone().lerp(new THREE.Color('#fff2e0'), 0.45),
-          clearcoat: 0.18,
-          clearcoatRoughness: 0.36
+          sheen: 0.34,
+          sheenRoughness: 0.45,
+          sheenColor: baseCol.clone().lerp(new THREE.Color('#ffe8cf'), 0.38),
+          clearcoat: 0.10,
+          clearcoatRoughness: 0.42
         });
         mesh.material = m;
         matRefs.hairCards.push(m);
@@ -485,14 +529,22 @@
         mesh.receiveShadow = true;
       } else if (n.includes('ScalpMat')) {
         const m = new THREE.MeshStandardMaterial({
-          color: new THREE.Color(currentHairHex).multiplyScalar(0.62),
-          normalMap: old.normalMap,
-          roughness: 0.78,
+          color: new THREE.Color(currentHairHex).multiplyScalar(0.55),
+          normalMap: TEX.hairNormal,
+          roughness: 0.82,
           side: THREE.DoubleSide
         });
         mesh.material = m;
         matRefs.scalp.push(m);
         mesh.receiveShadow = true;
+      } else if (n.includes('HairTieMat')) {
+        mesh.material = new THREE.MeshPhysicalMaterial({
+          color: new THREE.Color('#c85a82'),
+          roughness: 0.38,
+          metalness: 0.08,
+          sheen: 0.5
+        });
+        mesh.castShadow = true;
       } else {
         mesh.castShadow = true;
         mesh.receiveShadow = true;
@@ -502,25 +554,23 @@
     function applyHairColor(hex) {
       currentHairHex = hex;
       const base = new THREE.Color(hex);
-      const sheen = base.clone().lerp(new THREE.Color('#fff2e0'), 0.45);
-      const root = base.clone().multiplyScalar(0.62);
-      const brow = base.clone().multiplyScalar(0.78);
+      const sheen = base.clone().lerp(new THREE.Color('#ffe8cf'), 0.38);
+      const root = base.clone().multiplyScalar(0.55);
       matRefs.hairCards.forEach(m => { m.color.copy(base); m.sheenColor.copy(sheen); });
       matRefs.scalp.forEach(m => m.color.copy(root));
-      matRefs.brow.forEach(m => m.color.copy(brow));
     }
 
     function applySkinColor(hex) {
       currentSkinHex = hex;
       const base = new THREE.Color(hex);
-      const sub = base.clone().lerp(new THREE.Color('#ff826c'), 0.38);
+      const sub = base.clone().lerp(new THREE.Color('#e87866'), 0.35);
       matRefs.skin.forEach(m => { m.color.copy(base); m.sheenColor.copy(sub); });
     }
 
     function applyDressColor(hex) {
       currentDressHex = hex;
       const base = new THREE.Color(hex);
-      const sheen = base.clone().lerp(new THREE.Color('#ffffff'), 0.45);
+      const sheen = base.clone().lerp(new THREE.Color('#ffffff'), 0.32);
       matRefs.dress.forEach(m => { m.color.copy(base); m.sheenColor.copy(sheen); });
     }
 
@@ -533,8 +583,8 @@
         activeHairGroup.visible = true;
         return;
       }
-      const gltf = await gltfLoader.loadAsync(`./prototype/models/${id}.glb?v=1`);
-      gltf.scene.traverse(o => { if (o.isMesh) upgradeMaterial(o, true); });
+      const gltf = await gltfLoader.loadAsync(`./prototype/models/${id}.glb?v=2`);
+      gltf.scene.traverse(o => { if (o.isMesh) upgradeMaterial(o); });
       scene.add(gltf.scene);
       hairCache.set(id, gltf.scene);
       activeHairGroup = gltf.scene;
@@ -586,8 +636,8 @@
 
     // Load Base Character + Default Hair Style
     try {
-      const charGltf = await gltfLoader.loadAsync('./prototype/models/character.glb?v=1');
-      charGltf.scene.traverse(o => { if (o.isMesh) upgradeMaterial(o, false); });
+      const charGltf = await gltfLoader.loadAsync('./prototype/models/character.glb?v=2');
+      charGltf.scene.traverse(o => { if (o.isMesh) upgradeMaterial(o); });
       scene.add(charGltf.scene);
       await loadHair(currentHairId);
       loaderEl.classList.add('done');
