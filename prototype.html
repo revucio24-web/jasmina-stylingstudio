@@ -514,16 +514,19 @@
         applyTint(matGroups.hair, currentHairHex);
         applyTint(matGroups.outfit, currentOutfitHex);
 
-        // Adapt portrait camera height to the loaded avatar's exact head position!
+        // Adapt portrait & full-body camera height cleanly to the loaded avatar!
         const headNode = vrm.humanoid?.getNormalizedBoneNode('head');
         if (headNode) {
           vrm.scene.updateMatrixWorld(true);
           const headPos = new THREE.Vector3();
           headNode.getWorldPosition(headPos);
           CAM_PRESETS.portrait.target.set(0, headPos.y + 0.04, 0);
-          CAM_PRESETS.portrait.pos.set(0.03, headPos.y + 0.08, 0.72);
-          CAM_PRESETS.full.target.set(0, headPos.y * 0.56, 0);
-          CAM_PRESETS.full.pos.set(0, headPos.y * 0.64, headPos.y * 2.25);
+          CAM_PRESETS.portrait.pos.set(0.03, headPos.y + 0.07, 0.74);
+          CAM_PRESETS.full.target.set(0, headPos.y * 0.54, 0);
+          CAM_PRESETS.full.pos.set(0, headPos.y * 0.62, headPos.y * 2.85);
+          if (document.querySelector('#camBar button.active')?.dataset.cam === 'full') {
+            setCamera('full', true);
+          }
         }
         loaderEl.classList.add('done');
       } catch (err) {
@@ -633,37 +636,38 @@
       setBone(vrm, 'leftLowerLeg', 0, 0, 0);
       setBone(vrm, 'rightLowerLeg', 0, 0, 0);
 
-      // In VRM normalized humanoid space (rotated to face +Z):
-      // leftUpperArm rotation.z = -1.22 lowers left arm naturally along the body; rightUpperArm rotation.z = +1.22 lowers right arm!
+      // In @pixiv/three-vrm v3 normalized humanoid space (with rotateVRM0 facing +Z):
+      // leftUpperArm rotation.z = +1.22 lowers left arm down along the body; rightUpperArm rotation.z = -1.22 lowers right arm!
       if (currentPose === 'relaxed') {
-        setBone(vrm, 'leftUpperArm', 0.05, 0.05, -1.22 + breath * 0.015);
-        setBone(vrm, 'rightUpperArm', 0.05, -0.05, 1.22 - breath * 0.015);
-        setBone(vrm, 'leftLowerArm', 0.0, 0.16, -0.08);
-        setBone(vrm, 'rightLowerArm', 0.0, -0.16, 0.08);
-        setBone(vrm, 'leftHand', 0, 0, -0.08);
-        setBone(vrm, 'rightHand', 0, 0, 0.08);
-        setBone(vrm, 'leftUpperLeg', 0.02, 0.04, -0.03);
-        setBone(vrm, 'rightUpperLeg', -0.02, -0.04, 0.03);
+        setBone(vrm, 'leftUpperArm', 0.05, 0.04, 1.22 - breath * 0.015);
+        setBone(vrm, 'rightUpperArm', 0.05, -0.04, -1.22 + breath * 0.015);
+        setBone(vrm, 'leftLowerArm', 0.0, -0.18, 0.08);
+        setBone(vrm, 'rightLowerArm', 0.0, 0.18, -0.08);
+        setBone(vrm, 'leftHand', 0, 0, 0.06);
+        setBone(vrm, 'rightHand', 0, 0, -0.06);
+        setBone(vrm, 'leftUpperLeg', 0.02, 0.04, 0.03);
+        setBone(vrm, 'rightUpperLeg', -0.02, -0.04, -0.03);
       } else if (currentPose === 'hip') {
-        // Glamorous model pose: right hand resting on hip, weight shifted softly
+        // Glamorous model pose: right hand resting gracefully on hip, relaxed left arm
         setBone(vrm, 'hips', 0, -0.14, 0.04);
         setBone(vrm, 'spine', 0.03 + breath * 0.015, 0.10, -0.04);
-        setBone(vrm, 'head', 0.03, 0.10, -0.05);
-        setBone(vrm, 'leftUpperArm', 0.06, 0.08, -1.20 + breath * 0.015);
-        setBone(vrm, 'leftLowerArm', 0, 0.18, -0.08);
-        setBone(vrm, 'rightUpperArm', 0.18, -0.15, 0.72);
-        setBone(vrm, 'rightLowerArm', 0.25, -1.35, 0.55);
-        setBone(vrm, 'leftUpperLeg', 0.05, 0.08, -0.06);
-        setBone(vrm, 'rightUpperLeg', -0.06, -0.04, 0.02);
-        setBone(vrm, 'leftLowerLeg', -0.10, 0, 0);
+        setBone(vrm, 'head', 0.02, 0.08, -0.05);
+        setBone(vrm, 'leftUpperArm', 0.05, 0.05, 1.20 - breath * 0.015);
+        setBone(vrm, 'leftLowerArm', 0, -0.18, 0.08);
+        setBone(vrm, 'rightUpperArm', 0.12, 0.18, -0.78);
+        setBone(vrm, 'rightLowerArm', 0.15, 0.85, -0.95);
+        setBone(vrm, 'rightHand', 0, 0, 0.35);
+        setBone(vrm, 'leftUpperLeg', 0.05, 0.06, 0.05);
+        setBone(vrm, 'rightUpperLeg', -0.05, -0.04, -0.02);
+        setBone(vrm, 'leftLowerLeg', -0.08, 0, 0);
       } else if (currentPose === 'wave') {
-        // Friendly wave with right hand!
+        // Friendly cheerful wave with right hand!
         setBone(vrm, 'spine', 0.02 + breath * 0.015, -0.06, 0.03);
         setBone(vrm, 'head', 0.02, 0.05, -0.06);
-        setBone(vrm, 'leftUpperArm', 0.06, 0.05, -1.22);
-        setBone(vrm, 'leftLowerArm', 0, 0.18, -0.08);
-        setBone(vrm, 'rightUpperArm', -0.25, -0.15, -0.45);
-        setBone(vrm, 'rightLowerArm', 0.1, -0.15, -1.35 + Math.sin(t * 5.2) * 0.22);
+        setBone(vrm, 'leftUpperArm', 0.05, 0.04, 1.22);
+        setBone(vrm, 'leftLowerArm', 0, -0.18, 0.08);
+        setBone(vrm, 'rightUpperArm', -0.15, 0.15, 0.42);
+        setBone(vrm, 'rightLowerArm', 0.1, 0.2, 1.25 + Math.sin(t * 5.2) * 0.22);
         setBone(vrm, 'rightHand', 0, 0, Math.sin(t * 5.2) * 0.15);
       } else if (currentPose === 'runway') {
         // Graceful live runway catwalk cycle!
@@ -671,14 +675,14 @@
         const s = Math.sin(w), c = Math.cos(w);
         setBone(vrm, 'hips', 0, s * 0.10, c * 0.04);
         setBone(vrm, 'spine', 0.03, -s * 0.08, -c * 0.03);
-        setBone(vrm, 'leftUpperLeg', s * 0.34, 0, -0.03);
-        setBone(vrm, 'rightUpperLeg', -s * 0.34, 0, 0.03);
-        setBone(vrm, 'leftLowerLeg', -Math.max(0, -c) * 0.55, 0, 0);
-        setBone(vrm, 'rightLowerLeg', -Math.max(0, c) * 0.55, 0, 0);
-        setBone(vrm, 'leftUpperArm', -s * 0.26, 0, -1.24);
-        setBone(vrm, 'rightUpperArm', s * 0.26, 0, 1.24);
-        setBone(vrm, 'leftLowerArm', 0, 0.22, -0.05);
-        setBone(vrm, 'rightLowerArm', 0, -0.22, 0.05);
+        setBone(vrm, 'leftUpperLeg', s * 0.32, 0, 0.03);
+        setBone(vrm, 'rightUpperLeg', -s * 0.32, 0, -0.03);
+        setBone(vrm, 'leftLowerLeg', -Math.max(0, -c) * 0.52, 0, 0);
+        setBone(vrm, 'rightLowerLeg', -Math.max(0, c) * 0.52, 0, 0);
+        setBone(vrm, 'leftUpperArm', -s * 0.24, 0, 1.24);
+        setBone(vrm, 'rightUpperArm', s * 0.24, 0, -1.24);
+        setBone(vrm, 'leftLowerArm', 0, -0.22, 0.05);
+        setBone(vrm, 'rightLowerArm', 0, 0.22, -0.05);
       }
 
       // Expressions + Natural Blinking
